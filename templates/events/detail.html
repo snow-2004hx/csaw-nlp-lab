@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} · 青年活动{% endblock %}
+{% block description %}{{ event.summary|default:event.content|striptags|truncatechars:120 }}{% endblock %}
+
+{% block content %}
+<nav class="crumb">
+    <a href="{% url 'home' %}">首页</a>
+    <span>/</span>
+    <a href="{% url 'events:list' %}">青年活动</a>
+    <span>/</span>
+    <span class="crumb-current">{{ event.title|truncatechars:20 }}</span>
+</nav>
+
+<article class="article-card">
+    <h1 class="article-title">{{ event.title }}</h1>
+    <div class="article-meta">
+        <span class="tag">{{ event.category_label }}</span>
+        <span class="event-status event-status--{{ event.status }}">{{ event.status_label }}</span>
+        <span>主办：{{ event.department }}</span>
+    </div>
+    {% if event.cover %}
+    <img class="article-cover" src="{{ event.cover.url }}" alt="{{ event.title }}" decoding="async" fetchpriority="high" onerror="this.classList.add('img-broken'); this.onerror=null;">
+    {% endif %}
+
+    <div class="event-info-grid">
+        <div class="event-info">
+            <span class="event-info-label">活动时间</span>
+            <span>{{ event.start_at|date:"Y-m-d H:i" }}{% if event.end_at %} – {{ event.end_at|date:"m-d H:i" }}{% endif %}</span>
+        </div>
+        <div class="event-info">
+            <span class="event-info-label">报名截止</span>
+            <span>{{ event.signup_end|date:"Y-m-d H:i" }}</span>
+        </div>
+        <div class="event-info">
+            <span class="event-info-label">活动地点</span>
+            <span>{{ event.location|default:"地点待定" }}</span>
+        </div>
+        <div class="event-info">
+            <span class="event-info-label">名额 / 已报</span>
+            <span>{% if event.quota is None %}不限 · {{ event.enrolled_count }}{% else %}{{ event.quota }} · {{ event.enrolled_count }}{% endif %}</span>
+        </div>
+        <div class="event-info">
+            <span class="event-info-label">活动积分</span>
+            <span>{{ event.points }} 分（签到后由组织部统一核定录入）</span>
+        </div>
+    </div>
+
+    {% if event.content %}
+    <div class="article-content">{{ event.content|linebreaks }}</div>
+    {% endif %}
+</article>
+
+<section class="form-page event-signup">
+    <div class="form-card">
+        <h2 class="form-title">活动报名</h2>
+
+        {% if event.can_signup %}
+        <div class="privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <span>隐私提示：所填信息仅用于本次活动组织、签到核对与积分登记，不对外公开；报名数据将绑定会员编号。带 <span class="req">*</span> 为必填项</span>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <form method="post" novalidate id="signup-form">
+            {% csrf_token %}
+            {{ form.website }}{{ form.ts }}
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="{{ form.name.id_for_label }}">真实姓名 <span class="req">*</span></label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<p class="field-error">{{ form.name.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.member_no.id_for_label }}">会员编号 <span class="req">*</span></label>
+                    {{ form.member_no }}
+                    {% if form.member_no.errors %}<p class="field-error">{{ form.member_no.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.phone.id_for_label }}">手机号 <span class="req">*</span></label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}<p class="field-error">{{ form.phone.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="form-field form-field-full">
+                    <label for="{{ form.note.id_for_label }}">备注（选填）</label>
+                    {{ form.note }}
+                    {% if form.note.errors %}<p class="field-error">{{ form.note.errors|striptags }}</p>{% endif %}
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit" id="submit-btn">提交报名</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="form-alert">
+            {% if event.is_cancelled %}本活动已取消，不再接受报名
+            {% elif event.status == 'signup_closed' %}报名已截止
+            {% elif event.status == 'ended' or event.status == 'ongoing' %}活动已结束
+            {% elif event.is_full %}报名名额已满，请关注后续活动
+            {% else %}活动尚未开始报名{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="back-row">
+    <a class="btn btn-outline" href="{% url 'events:list' %}">返回青年活动</a>
+</div>
+
+<script>
+(function () {
+    var form = document.getElementById('signup-form');
+    var btn = document.getElementById('submit-btn');
+    if (form) {
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+        });
+    }
+})();
+</script>
+{% endblock %}

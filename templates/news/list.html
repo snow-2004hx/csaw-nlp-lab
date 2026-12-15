@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}资讯要闻 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}重庆市武隆区大学生联谊会资讯要闻：联谊会动态、通知公告与活动回顾。{% endblock %}
+{% block robots %}{% if keyword %}<meta name="robots" content="noindex,follow">{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>资讯要闻</h1>
+    <p>联谊会动态、通知公告与活动回顾</p>
+</section>
+
+<form class="search-bar" method="get" action="{% url 'news:list' %}">
+    <input type="text" name="q" value="{{ keyword }}" placeholder="搜索资讯标题或内容，如：返乡、招新" aria-label="搜索资讯">
+    <button type="submit" class="btn">搜索</button>
+    {% if keyword %}
+    <a class="search-reset" href="{% url 'news:list' %}">清除</a>
+    {% endif %}
+</form>
+
+{% if keyword %}
+<p class="search-result">“{{ keyword }}” 共找到 {{ page_obj.paginator.count }} 条资讯</p>
+{% endif %}
+
+<div class="news-list">
+    {% for a in page_obj %}
+    <a class="news-item" href="{{ a.get_absolute_url }}">
+        <div class="news-thumb">
+            {% if a.cover %}
+            <img src="{{ a.cover.url }}" alt="{{ a.title }}" loading="lazy" decoding="async" onerror="this.classList.add('img-broken'); this.onerror=null;">
+            {% else %}
+            <span class="thumb-fallback">资讯</span>
+            {% endif %}
+        </div>
+        <div class="news-body">
+            <div class="news-meta">
+                <span class="news-date">{{ a.published_at|date:"Y-m-d" }}</span>
+                {% if a.is_pinned %}<span class="tag tag-pin">置顶</span>{% endif %}
+            </div>
+            <h2 class="news-title">{{ a.title }}</h2>
+            <p class="news-summary">{{ a.display_summary }}</p>
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-box">
+        {% if keyword %}
+        <p>没有找到与“{{ keyword }}”相关的资讯</p>
+        <p class="empty-hint">换个关键词试试，或 <a href="{% url 'news:list' %}">查看全部资讯</a></p>
+        {% else %}
+        <p>暂无资讯内容</p>
+        <p class="empty-hint">内容筹备中，敬请期待</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pager">
+    {% if page_obj.has_previous %}
+    <a class="pager-link" href="?page={{ page_obj.previous_page_number }}{% if keyword %}&amp;q={{ keyword|urlencode }}{% endif %}">上一页</a>
+    {% endif %}
+    <span class="pager-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="pager-link" href="?page={{ page_obj.next_page_number }}{% if keyword %}&amp;q={{ keyword|urlencode }}{% endif %}">下一页</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

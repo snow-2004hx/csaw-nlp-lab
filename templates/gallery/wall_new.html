@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}发墙帖 · 乡愁 · 武隆大学生联谊会服务平台{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<nav class="crumb">
+    <a href="{% url 'home' %}">首页</a>
+    <span>/</span>
+    <a href="{% url 'gallery:index' %}#wall">乡愁</a>
+    <span>/</span>
+    <span class="crumb-current">发墙帖</span>
+</nav>
+
+{% if authed is None %}
+<div class="form-card wall-verify-guard">
+    <h1 class="form-title">发帖需先完成实名认证</h1>
+    <p class="points-sub">学子交流墙为武隆籍在外学子的实名交流平台。请先核对已有会员台账信息，并提交学信网截图；后台审核通过后，即可发帖、留言与点赞。</p>
+    <div class="form-actions">
+        <a class="btn btn-submit" href="{% url 'member:verify' %}">前往实名认证</a>
+        <a class="btn btn-outline" href="{% url 'gallery:index' %}#wall">返回交流墙</a>
+    </div>
+</div>
+{% else %}
+<div class="form-card">
+    <div class="privacy-note">
+        <span class="privacy-icon">🔒</span>
+        <span>发帖身份将显示会员编号与专业年级，内容须友善互助、不涉及个人隐私与联系方式外传；带 <span class="req">*</span> 为必填项</span>
+    </div>
+
+    <h1 class="form-title">发墙帖</h1>
+    <p class="points-sub">当前身份：{{ authed.name }}{% if authed.school %} · {{ authed.school }}{% if authed.major_grade %} · {{ authed.major_grade }}{% endif %}{% endif %}</p>
+
+    {% if form.non_field_errors %}
+    <div class="form-alert">{{ form.non_field_errors|striptags }}</div>
+    {% endif %}
+
+    <form method="post" novalidate enctype="multipart/form-data" id="wall-post-form">
+        {% csrf_token %}
+        {{ form.website }}{{ form.ts }}
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.section.id_for_label }}">发布分区 <span class="req">*</span></label>
+                {{ form.section }}
+                {% if form.section.errors %}<p class="field-error">{{ form.section.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-field form-field-full">
+                <label for="{{ form.title.id_for_label }}">标题（选填）</label>
+                {{ form.title }}
+                <p class="field-hint">限20字</p>
+                {% if form.title.errors %}<p class="field-error">{{ form.title.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-field form-field-full">
+                <label for="{{ form.body.id_for_label }}">正文（选填）</label>
+                {{ form.body }}
+                <p class="field-hint">支持换行分段；仅文字与表情，不支持 HTML 标签，限1000 字</p>
+                {% if form.body.errors %}<p class="field-error">{{ form.body.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.image.id_for_label }}">配图（选填）</label>
+                {{ form.image }}
+                <p class="field-hint">jpg/png，不超过 2MB；图片与视频二选一</p>
+                {% if form.image.errors %}<p class="field-error">{{ form.image.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.video.id_for_label }}">视频（选填）</label>
+                {{ form.video }}
+                <p class="field-hint">mp4/mov，不超过 20MB；图片与视频二选一</p>
+                {% if form.video.errors %}<p class="field-error">{{ form.video.errors|striptags }}</p>{% endif %}
+            </div>
+            <div class="form-field form-field-full">
+                <label for="{{ form.cover.id_for_label }}">视频封面（选填）</label>
+                {{ form.cover }}
+                <p class="field-hint">仅上传视频时可选封面图，jpg/png，不超过 2MB</p>
+                {% if form.cover.errors %}<p class="field-error">{{ form.cover.errors|striptags }}</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="form-actions wall-post-actions">
+            <button type="submit" class="btn btn-submit" id="wall-submit-btn">发布</button>
+            <a class="btn btn-outline" href="{% url 'gallery:index' %}#wall">取消</a>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if authed %}
+<script>
+(function () {
+    var form = document.getElementById('wall-post-form');
+    var btn = document.getElementById('wall-submit-btn');
+    if (form) {
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = '发布中...';
+        });
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

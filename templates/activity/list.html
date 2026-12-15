@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}活动风采 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}重庆市武隆区大学生联谊会活动掠影：社会实践、志愿服务与返乡活动记录。{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>活动风采</h1>
+    <p>实践、志愿与返乡活动，记录我们的每一次同行</p>
+</section>
+
+<div class="activity-grid">
+    {% for act in page_obj %}
+    <a class="activity-card" href="{{ act.get_absolute_url }}">
+        <div class="activity-cover">
+            {% if act.cover %}
+            <img src="{{ act.cover.url }}" alt="{{ act.title }}" loading="lazy" decoding="async" onerror="this.classList.add('img-broken'); this.onerror=null;">
+            {% else %}
+            <span class="cover-fallback">🤝</span>
+            {% endif %}
+        </div>
+        <div class="activity-body">
+            <h2 class="activity-title">{{ act.title }}</h2>
+            <div class="activity-meta">
+                <span>{{ act.start_date|date:"Y-m-d" }}</span>
+                {% if act.location %}<span>· {{ act.location }}</span>{% endif %}
+            </div>
+            {% if act.summary %}<p class="activity-summary">{{ act.summary }}</p>{% endif %}
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-box">
+        <p>暂无活动记录</p>
+        <p class="empty-hint">活动影像筹备中，敬请期待</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pager">
+    {% if page_obj.has_previous %}
+    <a class="pager-link" href="?page={{ page_obj.previous_page_number }}">上一页</a>
+    {% endif %}
+    <span class="pager-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="pager-link" href="?page={{ page_obj.next_page_number }}">下一页</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

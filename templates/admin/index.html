@@ -1,0 +1,387 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_stats %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="csaw-dash">
+
+    <section class="csaw-hero">
+        <div class="csaw-hero-text">
+            <h1>管理工作台</h1>
+            <p>{% cycle_label %}积分周期 {% cycle_range %}，9 月 1 日清零重计</p>
+        </div>
+        <div class="csaw-hero-user">
+            <span>当前登录</span>
+            <strong>{{ user.get_short_name|default:user.get_username }}</strong>
+        </div>
+    </section>
+
+    <section class="csaw-stats">
+        {% if perms.member.view_memberregistration %}
+        <a class="csaw-stat" href="{% url 'admin:member_memberregistration_changelist' %}">
+            <span class="csaw-stat-label">会员登记</span>
+            <strong>{% model_count 'member' 'MemberRegistration' %}</strong>
+            <span class="csaw-stat-foot">累计登记人数</span>
+        </a>
+        {% endif %}
+        {% if perms.member.view_memberverification %}
+        <a class="csaw-stat" href="{% url 'admin:member_memberverification_changelist' %}">
+            <span class="csaw-stat-label">墙友认证</span>
+            <strong>{% verify_pending_count %}</strong>
+            <span class="csaw-stat-foot">待审核申请</span>
+        </a>
+        {% endif %}
+        {% if perms.member.view_pointsrecord %}
+        <a class="csaw-stat" href="{% url 'admin:member_pointsrecord_changelist' %}">
+            <span class="csaw-stat-label">积分记录</span>
+            <strong>{% cycle_points_count %}</strong>
+            <span class="csaw-stat-foot">本学年录入条数</span>
+        </a>
+        {% endif %}
+        {% if perms.member.view_pointsclaim %}
+        <a class="csaw-stat" href="{% url 'admin:member_pointsclaim_changelist' %}">
+            <span class="csaw-stat-label">积分申报</span>
+            <strong>{% model_count 'member' 'PointsClaim' %}</strong>
+            <span class="csaw-stat-foot">累计申报条数</span>
+        </a>
+        {% endif %}
+        {% if perms.governance.view_suggestion %}
+        <a class="csaw-stat" href="{% url 'admin:governance_suggestion_changelist' %}">
+            <span class="csaw-stat-label">共治建议</span>
+            <strong>{% model_count 'governance' 'Suggestion' %}</strong>
+            <span class="csaw-stat-foot">累计收到建议</span>
+        </a>
+        {% endif %}
+        {% if perms.organization.view_officer %}
+        <a class="csaw-stat" href="{% url 'admin:organization_officer_changelist' %}">
+            <span class="csaw-stat-label">干部名单</span>
+            <strong>{% model_count 'organization' 'Officer' %}</strong>
+            <span class="csaw-stat-foot">在册干部人数</span>
+        </a>
+        {% endif %}
+        {% if perms.news.view_newsarticle %}
+        <a class="csaw-stat" href="{% url 'admin:news_newsarticle_changelist' %}">
+            <span class="csaw-stat-label">资讯文章</span>
+            <strong>{% model_count 'news' 'NewsArticle' %}</strong>
+            <span class="csaw-stat-foot">已发布稿件</span>
+        </a>
+        {% endif %}
+        {% if perms.activity.view_activity %}
+        <a class="csaw-stat" href="{% url 'admin:activity_activity_changelist' %}">
+            <span class="csaw-stat-label">活动</span>
+            <strong>{% model_count 'activity' 'Activity' %}</strong>
+            <span class="csaw-stat-foot">活动掠影场次</span>
+        </a>
+        {% endif %}
+        {% if perms.gallery.view_wallpost %}
+        <a class="csaw-stat" href="{% url 'admin:gallery_wallpost_changelist' %}">
+            <span class="csaw-stat-label">交流墙帖</span>
+            <strong>{% model_count 'gallery' 'WallPost' %}</strong>
+            <span class="csaw-stat-foot">学子实名墙帖</span>
+        </a>
+        {% endif %}
+        {% if perms.gallery.view_wallcomment %}
+        <a class="csaw-stat" href="{% url 'admin:gallery_wallcomment_changelist' %}">
+            <span class="csaw-stat-label">墙帖跟帖</span>
+            <strong>{% model_count 'gallery' 'WallComment' %}</strong>
+            <span class="csaw-stat-foot">墙帖留言管理</span>
+        </a>
+        {% endif %}
+    </section>
+
+    <div class="csaw-columns">
+
+        <div class="csaw-col">
+
+            {% if perms.member.view_pointsrecord or perms.member.view_memberregistration or perms.member.view_pointsclaim or perms.member.view_memberverification or perms.governance.view_suggestion %}
+            <section class="csaw-card csaw-card--member">
+                <header class="csaw-card-head">
+                    <h2>会员与积分</h2>
+                    <p>组织部日常维护</p>
+                </header>
+                <div class="csaw-rows">
+                    {% if perms.member.view_pointsrecord %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:member_pointsrecord_changelist' %}">
+                            <span class="csaw-row-title">会员积分记录
+                                <em>{% model_count 'member' 'PointsRecord' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">按姓名与会员编号录入加分、扣分，支持筛选与导出</span>
+                        </a>
+                        {% if perms.member.add_pointsrecord %}
+                        <a class="csaw-row-add" href="{% url 'admin:member_pointsrecord_add' %}">+ 录入</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.member.view_pointsclaim %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:member_pointsclaim_changelist' %}">
+                            <span class="csaw-row-title">积分申报
+                                <em>{% model_count 'member' 'PointsClaim' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">核验证明材料，通过后按确认分值计入积分；驳回需填写原因</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% if perms.member.view_memberregistration %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:member_memberregistration_changelist' %}">
+                            <span class="csaw-row-title">会员登记信息
+                                <em>{% model_count 'member' 'MemberRegistration' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">前台提交的入会登记表，可筛选、导出 CSV</span>
+                        </a>
+                        {% if perms.member.add_memberregistration %}
+                        <a class="csaw-row-add" href="{% url 'admin:member_memberregistration_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.member.view_memberverification %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:member_memberverification_changelist' %}">
+                            <span class="csaw-row-title">墙友认证
+                                <em>{% verify_pending_count %} 条待审</em>
+                            </span>
+                            <span class="csaw-row-desc">核验姓名、编号与学信网截图；通过后才可在交流墙发帖、留言</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% if perms.governance.view_suggestion %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:governance_suggestion_changelist' %}">
+                            <span class="csaw-row-title">共治建议
+                                <em>{% model_count 'governance' 'Suggestion' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">成员提交的建议与诉求，承诺 3 个工作日内答复</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if perms.news.view_newsarticle or perms.activity.view_activity or perms.gallery.view_wallpost or perms.gallery.view_wallcomment %}
+            <section class="csaw-card">
+                <header class="csaw-card-head">
+                    <h2>内容发布</h2>
+                    <p>宣传部日常维护</p>
+                </header>
+                <div class="csaw-rows">
+                    {% if perms.news.view_newsarticle %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:news_newsarticle_changelist' %}">
+                            <span class="csaw-row-title">资讯文章
+                                <em>{% model_count 'news' 'NewsArticle' %} 篇</em>
+                            </span>
+                            <span class="csaw-row-desc">首页与「资讯要闻」栏目的稿件</span>
+                        </a>
+                        {% if perms.news.add_newsarticle %}
+                        <a class="csaw-row-add" href="{% url 'admin:news_newsarticle_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.activity.view_activity %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:activity_activity_changelist' %}">
+                            <span class="csaw-row-title">活动
+                                <em>{% model_count 'activity' 'Activity' %} 场</em>
+                            </span>
+                            <span class="csaw-row-desc">「活动掠影」栏目，含往期活动记录</span>
+                        </a>
+                        {% if perms.activity.add_activity %}
+                        <a class="csaw-row-add" href="{% url 'admin:activity_activity_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.gallery.view_wallpost %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:gallery_wallpost_changelist' %}">
+                            <span class="csaw-row-title">交流墙帖
+                                <em>{% model_count 'gallery' 'WallPost' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">「乡愁」交流墙，可隐藏或删除不当墙帖</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% if perms.gallery.view_wallcomment %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:gallery_wallcomment_changelist' %}">
+                            <span class="csaw-row-title">墙帖跟帖
+                                <em>{% model_count 'gallery' 'WallComment' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">墙帖留言，可隐藏或删除不当评论</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if perms.events.view_event or perms.events.view_enrollment %}
+            <section class="csaw-card csaw-card--events">
+                <header class="csaw-card-head">
+                    <h2>青年活动报名</h2>
+                    <p>志愿服务部日常维护</p>
+                </header>
+                <div class="csaw-rows">
+                    {% if perms.events.view_event %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:events_event_changelist' %}">
+                            <span class="csaw-row-title">活动管理
+                                <em>{% model_count 'events' 'Event' %} 场</em>
+                            </span>
+                            <span class="csaw-row-desc">发布青年活动，查看报名名单、复制、取消与签到登记</span>
+                        </a>
+                        {% if perms.events.add_event %}
+                        <a class="csaw-row-add" href="{% url 'admin:events_event_add' %}">+ 发布</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.events.view_enrollment %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:events_enrollment_changelist' %}">
+                            <span class="csaw-row-title">报名记录
+                                <em>{% model_count 'events' 'Enrollment' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">按会员编号核对报名名单，标记签到并导出表格</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+        </div>
+
+        <div class="csaw-col csaw-col--side">
+
+            {% if perms.organization.view_officer or perms.organization.view_department %}
+            <section class="csaw-card">
+                <header class="csaw-card-head">
+                    <h2>组织架构</h2>
+                    <p>综合职能中心维护</p>
+                </header>
+                <div class="csaw-rows">
+                    {% if perms.organization.view_officer %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:organization_officer_changelist' %}">
+                            <span class="csaw-row-title">干部名单
+                                <em>{% model_count 'organization' 'Officer' %} 人</em>
+                            </span>
+                            <span class="csaw-row-desc">主席团与各部门干部，按名称关联部门</span>
+                        </a>
+                        {% if perms.organization.add_officer %}
+                        <a class="csaw-row-add" href="{% url 'admin:organization_officer_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.organization.view_departmentmember %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:organization_departmentmember_changelist' %}">
+                            <span class="csaw-row-title">部门干事
+                                <em>{% model_count 'organization' 'DepartmentMember' %} 人</em>
+                            </span>
+                            <span class="csaw-row-desc">各部门干事名单与值班安排，按部门归类</span>
+                        </a>
+                        {% if perms.organization.add_departmentmember %}
+                        <a class="csaw-row-add" href="{% url 'admin:organization_departmentmember_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if perms.organization.view_department %}
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:organization_department_changelist' %}">
+                            <span class="csaw-row-title">部门专栏
+                                <em>{% model_count 'organization' 'Department' %} 个</em>
+                            </span>
+                            <span class="csaw-row-desc">部门简介、职责与所属中心</span>
+                        </a>
+                        {% if perms.organization.add_department %}
+                        <a class="csaw-row-add" href="{% url 'admin:organization_department_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if perms.auth.view_user %}
+            <section class="csaw-card csaw-card--plain csaw-card--sys">
+                <header class="csaw-card-head">
+                    <h2>系统与权限</h2>
+                    <p>仅超级管理员可见</p>
+                </header>
+                <div class="csaw-rows">
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:auth_user_changelist' %}">
+                            <span class="csaw-row-title">用户
+                                <em>{% model_count 'auth' 'User' %} 个</em>
+                            </span>
+                            <span class="csaw-row-desc">新建工作人员账号并分配模型权限</span>
+                        </a>
+                        {% if perms.auth.add_user %}
+                        <a class="csaw-row-add" href="{% url 'admin:auth_user_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:auth_group_changelist' %}">
+                            <span class="csaw-row-title">组
+                                <em>{% model_count 'auth' 'Group' %} 个</em>
+                            </span>
+                            <span class="csaw-row-desc">按岗位批量授权，如「组织部」组</span>
+                        </a>
+                        {% if perms.auth.add_group %}
+                        <a class="csaw-row-add" href="{% url 'admin:auth_group_add' %}">+ 新增</a>
+                        {% endif %}
+                    </div>
+                    <div class="csaw-row">
+                        <a class="csaw-row-main" href="{% url 'admin:accounts_loginlog_changelist' %}">
+                            <span class="csaw-row-title">登录日志
+                                <em>{% model_count 'accounts' 'LoginLog' %} 条</em>
+                            </span>
+                            <span class="csaw-row-desc">记录登录成功、失败与退出，含账号、IP 与时间</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="csaw-card csaw-card--log">
+                <header class="csaw-card-head">
+                    <h2>最近操作</h2>
+                    <p>近 8 条</p>
+                </header>
+                {% load log %}
+                {% get_admin_log 8 as admin_log for_user user %}
+                {% if admin_log %}
+                <ul class="csaw-log">
+                    {% for entry in admin_log %}
+                    <li>
+                        <span class="csaw-log-dot csaw-log-dot--{% if entry.is_addition %}add{% elif entry.is_deletion %}del{% else %}chg{% endif %}"></span>
+                        <span class="csaw-log-text">
+                            {% if entry.is_deletion or not entry.get_admin_url %}
+                                {{ entry.object_repr }}
+                            {% else %}
+                                <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                            {% endif %}
+                            <em>{% if entry.is_addition %}新增{% elif entry.is_deletion %}删除{% else %}修改{% endif %} · {% if entry.content_type %}{{ entry.content_type.name }}{% else %}未知{% endif %}</em>
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="csaw-log-empty">暂无操作记录</p>
+                {% endif %}
+            </section>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

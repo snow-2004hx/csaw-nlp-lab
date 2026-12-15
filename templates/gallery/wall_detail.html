@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.display_title }} · 乡愁 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}{{ post.body|truncatechars:120 }}{% endblock %}
+{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{% url 'gallery:wall_detail' post.pk %}{% endblock %}
+
+{% block content %}
+<nav class="crumb">
+    <a href="{% url 'home' %}">首页</a>
+    <span>/</span>
+    <a href="{% url 'gallery:index' %}#wall">乡愁</a>
+    <span>/</span>
+    <a href="{% url 'gallery:index' %}?sec={{ post.section }}#wall">{{ post.section_label }}</a>
+    <span>/</span>
+    <span class="crumb-current">{{ post.display_title|truncatechars:18 }}</span>
+</nav>
+
+<article class="article-card xc-detail wall-detail">
+    <div class="xc-detail-head">
+        <div class="wall-detail-tags">
+            <span class="xc-cat">{{ post.section_label }}</span>
+            {% if post.is_featured %}<span class="wall-badge-featured">精华</span>{% endif %}
+            {% if post.is_pinned %}<span class="wall-badge-pinned">置顶</span>{% endif %}
+        </div>
+        <h1 class="article-title">{{ post.display_title }}</h1>
+        <div class="wall-author-line">
+            <span class="wall-author-name">{{ post.member_no }}</span>
+            <span class="wall-author-verify" title="已实名认证">认证</span>
+            {% if post.gender_display %}<span class="wall-author-meta">{{ post.gender_display }}</span>{% endif %}
+            {% if post.major_grade_display %}<span class="wall-author-meta">{{ post.major_grade_display }}</span>{% endif %}
+        </div>
+        <div class="wall-detail-meta">
+            <span class="wall-author-time">{{ post.created_at|date:"Y年n月j日 H:i" }}</span>
+            <span class="wall-author-views">{{ post.view_count }} 次浏览</span>
+        </div>
+        <div class="post-like-row">
+            <button type="button"
+                    class="like-btn{% if post_liked %} is-liked{% endif %}{% if not authed %} is-disabled{% endif %}"
+                    data-like-url="{% url 'gallery:wall_like_post' post.pk %}"
+                    data-like-kind="post"
+                    {% if not authed %}disabled title="实名认证后可点赞"{% endif %}>
+                <span class="like-icon" aria-hidden="true">👍</span>
+                <span class="like-count">{{ post.like_count }}</span>
+                <span class="like-label">赞</span>
+            </button>
+            {% if authed and post.member_no == authed.member_no %}
+            <form class="delete-form" method="post"
+                  action="{% url 'gallery:wall_delete_post' post.pk %}"
+                  onsubmit="return confirm('确定删除这篇墙帖吗？删除后不可恢复，只能重新发布。');">
+                {% csrf_token %}
+                <button type="submit" class="wall-delete-btn">删除帖子</button>
+            </form>
+            {% endif %}
+            {% if not authed %}<span class="like-note">完成实名认证后可点赞留言</span>{% endif %}
+        </div>
+    </div>
+
+    {% if post.is_video %}
+    <video class="article-cover xc-detail-cover" controls preload="metadata"
+           {% if post.cover.name %}poster="{{ post.cover.url }}"{% endif %}>
+        <source src="{{ post.video.url }}">
+    </video>
+    {% elif post.cover_image %}
+    <img class="article-cover xc-detail-cover" src="{{ post.cover_image.url }}"
+         alt="{{ post.display_title }}" decoding="async" fetchpriority="high">
+    {% endif %}
+
+    {% if post.body %}
+    <div class="article-content xc-detail-content">{{ post.body|linebreaks }}</div>
+    {% endif %}
+</article>
+
+<section class="comment-block" id="comments">
+    <h2 class="block-title">跟帖留言{% if comment_count %}<span class="comment-count">（{{ comment_count }}）</span>{% endif %}</h2>
+
+    {% if comments %}
+    <ul class="comment-list">
+        {% for top, replies in comment_tree %}
+        <li class="comment-item">
+            {% include "gallery/_comment_item.html" with c=top %}
+            {% if replies %}
+            <ul class="comment-replies">
+                {% for r in replies %}
+                <li class="comment-reply">
+                    {% include "gallery/_comment_item.html" with c=r %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="comment-empty">还没有留言，认证后欢迎友善交流、互帮互助。</p>
+    {% endif %}
+
+    {% if authed %}
+    <form class="comment-form" method="post" action="{% url 'gallery:wall_detail' post.pk %}#comments">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="comment">
+        <input type="hidden" name="reply_to" id="reply-to-id" value="">
+        {{ comment_form.website }}{{ comment_form.ts }}
+        <div class="comment-who">已认证：{{ authed.name }}</div>
+        <div class="reply-target-hint" id="reply-target-hint" hidden>
+            <span>回复 <strong id="reply-target-no"></strong></span>
+            <button type="button" class="reply-cancel-btn" id="reply-cancel-btn">取消</button>
+        </div>
+        {% if comment_message %}
+        <div class="form-alert">{{ comment_message }}</div>
+        {% endif %}
+        {% if comment_form.non_field_errors %}
+        <div class="form-alert">{{ comment_form.non_field_errors|striptags }}</div>
+        {% endif %}
+        <div class="form-field">
+            <label for="{{ comment_form.body.id_for_label }}">留言（仅文字与表情，不支持图片，最多 200 字）</label>
+            {{ comment_form.body }}
+            {% if comment_form.body.errors %}<p class="field-error">{{ comment_form.body.errors|striptags }}</p>{% endif %}
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-submit">发布留言</button>
+        </div>
+    </form>
+    {% else %}
+    <div class="comment-verify">
+        <p class="comment-verify-note">留言与点赞需先通过实名认证：核对已有会员台账信息，并提交学信网截图，后台审核通过后即可参与交流。</p>
+        {% if comment_message %}
+        <div class="form-alert">{{ comment_message }}</div>
+        {% endif %}
+        <div class="form-actions">
+            <a class="btn btn-submit" href="{% url 'member:verify' %}">前往实名认证</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+{% if related %}
+<section class="related-block">
+    <h2 class="block-title">同分区更多内容</h2>
+    <ul class="related-list">
+        {% for r in related %}
+        <li><a href="{{ r.get_absolute_url }}">{{ r.display_title }}</a><span>{{ r.created_at|date:"Y-m-d" }}</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<div class="back-row">
+    <a class="btn btn-outline" href="{% url 'gallery:index' %}#wall">返回交流墙</a>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/gallery-like.js' %}?v=20261208a"></script>
+<script>
+(function () {
+    var form = document.querySelector(".comment-form");
+    if (!form) return;
+    var replyInput = document.getElementById("reply-to-id");
+    var hint = document.getElementById("reply-target-hint");
+    var noEl = document.getElementById("reply-target-no");
+    var cancelBtn = document.getElementById("reply-cancel-btn");
+    var textarea = form.querySelector("textarea[name=body]");
+    var defaultPlaceholder = textarea ? textarea.getAttribute("placeholder") : "";
+
+    function clearReply() {
+        replyInput.value = "";
+        hint.hidden = true;
+        noEl.textContent = "";
+        if (textarea) {
+            textarea.setAttribute("placeholder", defaultPlaceholder);
+        }
+    }
+
+    document.addEventListener("click", function (e) {
+        var btn = e.target.closest(".comment-reply-btn");
+        if (!btn) return;
+        replyInput.value = btn.dataset.commentPk;
+        noEl.textContent = btn.dataset.commentNo;
+        hint.hidden = false;
+        if (textarea) {
+            textarea.setAttribute("placeholder", "回复 @" + btn.dataset.commentNo + "：");
+            textarea.focus();
+        }
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener("click", clearReply);
+    form.addEventListener("submit", clearReply);
+})();
+</script>
+{% endblock %}

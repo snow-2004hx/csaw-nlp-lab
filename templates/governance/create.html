@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}提交建议 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}选择建议方向并填写内容，提交后生成建议编号，可在平台查询办理进度。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="form-page suggest-form-page">
+    <div class="member-switch">
+        <a href="{% url 'member:register' %}">信息登记</a>
+        <a href="{% url 'member:points' %}">积分查询</a>
+        <a href="{% url 'member:claims' %}">积分申报</a>
+        <a class="is-active" href="{% url 'governance:index' %}">共治建议</a>
+    </div>
+
+    <p class="suggest-back"><a href="{% url 'governance:index' %}{% if preset_cat %}#suggest-cats{% endif %}">← 返回{% if preset_cat %}共治建议{% else %}建议方向{% endif %}</a></p>
+
+    <div class="form-card">
+        <h1 class="form-title">提交建议</h1>
+        <p class="suggest-form-sub">提交成功后会生成一串建议编号，用于查询反馈结果请留意牢记</p>
+
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if preset_cat %}
+            <div class="suggest-fixed">
+                <span class="suggest-fixed-ic" aria-hidden="true">{{ preset_cat.icon }}</span>
+                <div class="suggest-fixed-txt">
+                    <span class="suggest-fixed-label">{{ preset_cat.label }}</span>
+                    <span class="suggest-fixed-hint">{{ preset_cat.prompt }}</span>
+                </div>
+                <a class="suggest-fixed-change" href="{% url 'governance:index' %}#suggest-cats">换方向</a>
+            </div>
+            <input type="hidden" name="category" value="{{ preset_cat.key }}">
+            <input type="hidden" name="c" value="{{ preset_cat.key }}">
+            {% else %}
+            <div class="form-group">
+                <div class="group-title">建议方向<span class="req">*</span></div>
+                <div class="suggest-cats">
+                    {% for c in categories %}
+                    <label class="suggest-cat">
+                        <input type="radio" name="category" value="{{ c.key }}"{% if form.category.value == c.key %} checked{% endif %}>
+                        <span class="suggest-cat-ic" aria-hidden="true">{{ c.icon }}</span>
+                        <span class="suggest-cat-name">{{ c.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.category.errors %}
+                <p class="suggest-field-error">{{ form.category.errors.0 }}</p>
+                {% endif %}
+                <p class="suggest-cat-hint" id="catHint">{% for c in categories %}{% if c.key == form.category.value %}{{ c.prompt }}{% endif %}{% endfor %}</p>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <div class="group-title">建议内容<span class="req">*</span></div>
+                {{ form.content }}
+                <div class="suggest-count-row">
+                    <span id="contentCount">0 / 800</span>
+                </div>
+                {% if form.content.errors %}
+                <p class="suggest-field-error">{{ form.content.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <div class="group-title">联系方式<em class="suggest-optional">选填</em></div>
+                {{ form.contact }}
+                <p class="suggest-field-hint">留存手机号或微信号，用于办理必要核实联系，不填也可提交，即凭编号查进度</p>
+                {% if form.contact.errors %}
+                <p class="suggest-field-error">{{ form.contact.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            {{ form.website }}
+            {{ form.ts }}
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">提交建议</button>
+            </div>
+            <p class="suggest-form-note">提交即表示同意组织部为办理本建议查阅内容；需要匿名时，正文里不写姓名即可</p>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var box = document.getElementById('content');
+    var counter = document.getElementById('contentCount');
+    var max = 800;
+    if (box && counter) {
+        var sync = function () {
+            counter.textContent = Math.min(box.value.length, max) + ' / ' + max;
+        };
+        box.addEventListener('input', sync);
+        sync();
+    }
+
+    // 切换方向时同步提示文案，避免用户不知道这一类该写什么
+    var hints = {
+        {% for c in categories %}"{{ c.key }}": "{{ c.prompt|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
+    };
+    var hintBox = document.getElementById('catHint');
+    document.querySelectorAll('.suggest-cat input[type="radio"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            if (hintBox && hints[input.value]) { hintBox.textContent = hints[input.value]; }
+        });
+    });
+})();
+</script>
+{% endblock %}

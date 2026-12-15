@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}报名成功 · 青年活动{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="form-card success-card">
+        <div class="success-icon">✅</div>
+        <h1 class="form-title">报名成功</h1>
+        {% if enrollment %}
+        <p class="success-text">已报名「{{ enrollment.event.title }}」</p>
+        <ul class="success-list">
+            <li>姓名：{{ enrollment.name }}</li>
+            <li>会员编号：{{ enrollment.member_no }}</li>
+            {% if enrollment.phone %}<li>联系手机：{{ enrollment.phone }}</li>{% endif %}
+        </ul>
+        <p class="empty-hint">签到以现场登记为准；活动积分由组织部按《会员积分管理办法》统一核定、公示，本平台不自动结算积分</p>
+        <div class="form-actions">
+            <a class="btn btn-outline" href="{% url 'events:list' %}">返回青年活动</a>
+            <a class="btn" href="{{ enrollment.event.get_absolute_url }}">查看活动详情</a>
+        </div>
+        {% else %}
+        <p class="success-text">未查询到本次报名记录，如已提交可返回列表查看对应活动</p>
+        <div class="form-actions">
+            <a class="btn btn-outline" href="{% url 'events:list' %}">返回青年活动</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

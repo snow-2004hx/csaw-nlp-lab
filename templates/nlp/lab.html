@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NLP 文本实验室 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}面向学联资讯与活动语料的中文分词、关键词提取、语义检索与自动摘要实验台。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block extra_head %}
+<style>
+  .nlp-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
+  .nlp-stat { flex: 1 1 150px; background: #f4f8f6; border: 1px solid #dbe7e0; border-radius: 10px; padding: 12px 14px; }
+  .nlp-stat b { display: block; font-size: 22px; color: #1f6f54; line-height: 1.2; }
+  .nlp-stat span { font-size: 13px; color: #5b6b63; }
+  .nlp-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+  .nlp-tab { padding: 9px 16px; border-radius: 999px; border: 1px solid #cfdcd5; background: #fff; color: #2f4a3e; text-decoration: none; font-size: 14px; }
+  .nlp-tab.active { background: #1f6f54; border-color: #1f6f54; color: #fff; font-weight: 600; }
+  .nlp-card { background: #fff; border: 1px solid #e2eae6; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .nlp-card h2 { margin: 0 0 6px; font-size: 17px; color: #1f3b30; }
+  .nlp-card .hint { margin: 0 0 14px; font-size: 13px; color: #6c7d74; }
+  .nlp-form textarea,
+  .nlp-form input[type=text] { width: 100%; box-sizing: border-box; border: 1px solid #cfdcd5; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.7; font-family: inherit; }
+  .nlp-form textarea { min-height: 150px; resize: vertical; }
+  .nlp-form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  .nlp-form-row label { font-size: 13px; color: #4c5f56; }
+  .nlp-form-row select { padding: 6px 10px; border-radius: 6px; border: 1px solid #cfdcd5; }
+  .nlp-btn { background: #1f6f54; color: #fff; border: 0; border-radius: 8px; padding: 9px 20px; font-size: 14px; cursor: pointer; }
+  .nlp-btn:hover { background: #185a44; }
+  .nlp-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 210px; overflow: auto; padding: 4px 0; }
+  .nlp-chip { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #eef5f1; color: #24523f; border: 1px solid #d8e7df; }
+  .nlp-chip em { font-style: normal; color: #8a9a92; margin-left: 3px; }
+  .nlp-chip.drop { background: #f3f3f3; color: #9aa5a0; border-color: #e5e5e5; text-decoration: line-through; }
+  .nlp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .nlp-table th, .nlp-table td { border-bottom: 1px solid #eef2f0; padding: 8px 6px; text-align: left; vertical-align: top; }
+  .nlp-table th { color: #5b6b63; font-weight: 600; background: #fafcfb; }
+  .nlp-bar { height: 8px; background: #1f6f54; border-radius: 4px; }
+  .nlp-bar-wrap { background: #eef2f0; border-radius: 4px; width: 100%; min-width: 60px; }
+  .nlp-summary { background: #f4f8f6; border-left: 4px solid #1f6f54; border-radius: 0 8px 8px 0; padding: 14px 16px; font-size: 15px; line-height: 1.9; color: #23372e; }
+  .nlp-meta { font-size: 12.5px; color: #6c7d74; margin-top: 10px; }
+  .nlp-score { display: inline-block; min-width: 44px; padding: 2px 8px; border-radius: 999px; background: #e8f3ed; color: #1f6f54; font-weight: 600; font-size: 12.5px; }
+  .nlp-empty { color: #9aa5a0; font-size: 14px; padding: 16px 0; }
+  .nlp-hit { font-size: 12px; color: #7a8b83; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>NLP 文本实验室</h1>
+    <p>面向学联资讯与活动语料：分词与关键词、语义检索、自动摘要生成</p>
+</section>
+
+<div class="nlp-stats">
+    <div class="nlp-stat"><b>{{ stats.documents }}</b><span>语料文档数</span></div>
+    <div class="nlp-stat"><b>{{ stats.terms }}</b><span>词表规模（词元）</span></div>
+    {% for label, count in stats.by_kind.items %}
+    <div class="nlp-stat"><b>{{ count }}</b><span>{{ label }}</span></div>
+    {% endfor %}
+</div>
+
+<nav class="nlp-tabs" aria-label="功能切换">
+    <a class="nlp-tab {% if tab == 'seg' %}active{% endif %}" href="{% url 'nlp:lab' %}?tab=seg">① 分词与关键词提取</a>
+    <a class="nlp-tab {% if tab == 'search' %}active{% endif %}" href="{% url 'nlp:lab' %}?tab=search">② 语义检索</a>
+    <a class="nlp-tab {% if tab == 'summary' %}active{% endif %}" href="{% url 'nlp:lab' %}?tab=summary">③ 自动摘要生成</a>
+</nav>
+
+{% if tab == 'seg' %}
+<div class="nlp-card">
+    <h2>① 中文分词与 TF-IDF 关键词提取</h2>
+    <p class="hint">jieba 精确模式分词 + 自定义领域词典；关键词按「词频 × 逆句频 IDF × 词性权重」打分，同分时取更长的词。</p>
+    <form class="nlp-form" method="get" action="{% url 'nlp:lab' %}">
+        <input type="hidden" name="tab" value="seg">
+        <textarea name="text" placeholder="粘贴一段资讯或活动文案…">{{ text }}</textarea>
+        <div class="nlp-form-row">
+            <label>关键词数量
+                <select name="topk">
+                    <option value="5" {% if topk == 5 %}selected{% endif %}>5</option>
+                    <option value="8" {% if topk == 8 %}selected{% endif %}>8</option>
+                    <option value="10" {% if topk == 10 %}selected{% endif %}>10</option>
+                    <option value="15" {% if topk == 15 %}selected{% endif %}>15</option>
+                    <option value="20" {% if topk == 20 %}selected{% endif %}>20</option>
+                </select>
+            </label>
+            <button type="submit" class="nlp-btn">开始分析</button>
+        </div>
+    </form>
+</div>
+
+<div class="nlp-card">
+    <h2>分词结果</h2>
+    <p class="hint">灰色划线为被停用词表或词性规则过滤的词元，不参与关键词打分。</p>
+    <div class="nlp-chips">
+        {% for t in tokens %}
+        <span class="nlp-chip {% if not t.kept %}drop{% endif %}">{{ t.word }}<em>{{ t.pos_name }}</em></span>
+        {% endfor %}
+    </div>
+    <p class="nlp-meta">共 {{ keyword_result.sentence_count }} 句 · {{ keyword_result.word_count }} 个有效词元 · {{ keyword_result.unique_terms }} 个不重复词</p>
+</div>
+
+<div class="nlp-card">
+    <h2>关键词排行（TF-IDF）</h2>
+    {% if keyword_result.keywords %}
+    <table class="nlp-table">
+        <thead>
+            <tr><th style="width:46px">#</th><th style="width:120px">关键词</th><th style="width:80px">词性</th><th style="width:60px">词频</th><th style="width:80px">权重</th><th>相对强度</th></tr>
+        </thead>
+        <tbody>
+            {% for k in keyword_result.keywords %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ k.word }}</strong></td>
+                <td>{{ k.pos_name }}</td>
+                <td>{{ k.count }}</td>
+                <td>{{ k.weight }}</td>
+                <td><div class="nlp-bar-wrap"><div class="nlp-bar" style="width: {% widthratio k.ratio 1 100 %}%"></div></div></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="nlp-empty">没有提取到关键词，请换一段更长的文本。</p>
+    {% endif %}
+</div>
+
+{% elif tab == 'search' %}
+<div class="nlp-card">
+    <h2>② TF-IDF 向量语义检索</h2>
+    <p class="hint">查询串与全站语料同时向量化，按余弦相似度排序；标题词权重加倍，相关度即余弦值。</p>
+    <form class="nlp-form" method="get" action="{% url 'nlp:lab' %}">
+        <input type="hidden" name="tab" value="search">
+        <input type="text" name="q" value="{{ query }}" placeholder="输入一句自然语言，如：返乡大学生在景区做调研和志愿服务">
+        <div class="nlp-form-row">
+            <label>返回条数
+                <select name="topk">
+                    <option value="5" {% if topk == 5 %}selected{% endif %}>5</option>
+                    <option value="8" {% if topk == 8 %}selected{% endif %}>8</option>
+                    <option value="12" {% if topk == 12 %}selected{% endif %}>12</option>
+                </select>
+            </label>
+            <button type="submit" class="nlp-btn">检索</button>
+        </div>
+    </form>
+    <p class="nlp-meta">查询分词：{% for t in query_terms %}<span class="nlp-chip">{{ t }}</span> {% endfor %}</p>
+</div>
+
+<div class="nlp-card">
+    <h2>检索结果</h2>
+    {% if hits %}
+    <table class="nlp-table">
+        <thead>
+            <tr><th style="width:46px">#</th><th style="width:78px">相关度</th><th>标题</th><th style="width:100px">栏目</th><th>命中词</th></tr>
+        </thead>
+        <tbody>
+            {% for hit in hits %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><span class="nlp-score">{{ hit.score }}</span></td>
+                <td><a href="{{ hit.doc.url }}">{{ hit.doc.title }}</a><div class="nlp-hit">{{ hit.doc.meta }}</div></td>
+                <td>{{ hit.doc.kind_label }}</td>
+                <td class="nlp-hit">{% for h in hit.hits %}{{ h }}{% if not forloop.last %} · {% endif %}{% endfor %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="nlp-meta">共命中 {{ hits|length }} 条，按相关度降序；相关度为查询向量与文档向量的余弦值。</p>
+    {% else %}
+    <p class="nlp-empty">没有相关内容，换个说法试试（例如只输入“志愿服务”“调研报告”）。</p>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="nlp-card">
+    <h2>③ TextRank 抽取式摘要生成</h2>
+    <p class="hint">句子为节点、句子相似度为边，PageRank 迭代选句，按原文顺序还原摘要，可指定摘要句数。</p>
+    <form class="nlp-form" method="get" action="{% url 'nlp:lab' %}">
+        <input type="hidden" name="tab" value="summary">
+        <textarea name="text" placeholder="粘贴一篇需要生成摘要的资讯正文…">{{ text }}</textarea>
+        <div class="nlp-form-row">
+            <label>摘要句数
+                <select name="n">
+                    <option value="2" {% if max_sentences == 2 %}selected{% endif %}>2</option>
+                    <option value="3" {% if max_sentences == 3 %}selected{% endif %}>3</option>
+                    <option value="4" {% if max_sentences == 4 %}selected{% endif %}>4</option>
+                    <option value="5" {% if max_sentences == 5 %}selected{% endif %}>5</option>
+                </select>
+            </label>
+            <button type="submit" class="nlp-btn">生成摘要</button>
+        </div>
+    </form>
+</div>
+
+<div class="nlp-card">
+    <h2>生成结果</h2>
+    {% if summary_result.summary %}
+    <div class="nlp-summary">{{ summary_result.summary }}</div>
+    <p class="nlp-meta">
+        原文 {{ summary_result.sentence_count }} 句 → 摘要 {{ summary_result.picks|length }} 句 ·
+        压缩率 {{ summary_result.compression }} ·
+        PageRank 迭代 {{ summary_result.iterations }} 轮（{% if summary_result.converged %}已收敛{% else %}达上限{% endif %}）
+    </p>
+    {% else %}
+    <p class="nlp-empty">原文过短，无需压缩。</p>
+    {% endif %}
+</div>
+
+{% if summary_result.candidates %}
+<div class="nlp-card">
+    <h2>句子重要性排序（TextRank 分值）</h2>
+    <table class="nlp-table">
+        <thead>
+            <tr><th style="width:56px">句序</th><th style="width:78px">分值</th><th style="width:78px">入选</th><th>句子内容</th></tr>
+        </thead>
+        <tbody>
+            {% for s in summary_result.candidates %}
+            <tr>
+                <td>第{{ s.index }}句</td>
+                <td><span class="nlp-score">{{ s.score }}</span></td>
+                <td>{% if s.picked %}<strong style="color:#1f6f54">入选</strong>{% else %}—{% endif %}</td>
+                <td>{{ s.text }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

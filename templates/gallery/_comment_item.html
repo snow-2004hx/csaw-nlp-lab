@@ -1,0 +1,41 @@
+<div class="comment-head">
+    <span class="comment-name">{{ c.member_no }}</span>
+    {% if c.reply_display %}<span class="comment-reply-to">回复 {{ c.reply_display }}</span>{% endif %}
+    <span class="comment-time">{{ c.created_at|date:"Y-m-d H:i" }}</span>
+</div>
+<p class="comment-body">{{ c.body|linebreaks }}</p>
+<div class="comment-foot">
+    {% if c.can_like %}
+    <button type="button"
+            class="like-btn comment-like{% if c.liked %} is-liked{% endif %}"
+            data-like-url="{% url 'gallery:wall_like_comment' c.pk %}"
+            data-like-kind="comment"
+            data-comment-id="{{ c.pk }}">
+        <span class="like-icon" aria-hidden="true">👍</span>
+        <span class="like-count">{{ c.like_count }}</span>
+        <span class="like-label">赞</span>
+    </button>
+    {% elif authed %}
+    <span class="like-self" title="不能给自己的留言点赞">
+        <span class="like-icon" aria-hidden="true">👍</span>
+        <span class="like-count">{{ c.like_count }}</span>
+    </span>
+    {% else %}
+    <button type="button" class="like-btn is-disabled" disabled title="实名认证后可点赞">
+        <span class="like-icon" aria-hidden="true">👍</span>
+        <span class="like-count">{{ c.like_count }}</span>
+    </button>
+    {% endif %}
+    {% if authed %}
+    <button type="button" class="comment-reply-btn"
+            data-comment-pk="{{ c.pk }}" data-comment-no="{{ c.member_no }}">回复</button>
+    {% endif %}
+    {% if authed and c.member_no == authed.member_no %}
+    <form class="delete-form" method="post"
+          action="{% url 'gallery:wall_delete_comment' c.pk %}"
+          onsubmit="return confirm('确定删除这条留言吗？删除后不可恢复。');">
+        {% csrf_token %}
+        <button type="submit" class="wall-delete-btn">删除</button>
+    </form>
+    {% endif %}
+</div>

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}会员登记 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}武隆籍大学生会员信息登记入口，填写信息仅用于联谊会内部联络与活动组织，不对外公开。{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="member-switch">
+        <a class="is-active" href="{% url 'member:register' %}">信息登记</a>
+        <a href="{% url 'member:points' %}">积分查询</a>
+        <a href="{% url 'member:claims' %}">积分申报</a>
+        <a href="{% url 'governance:index' %}">共治建议</a>
+    </div>
+
+    <div class="form-card">
+        <!-- 顶部保密提示条 -->
+        <div class="privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <span>信息保密提示：本表收集的信息仅用于联谊会内部联络与活动组织，不对外公开，请放心填写。带 <span class="req">*</span> 为必填项</span>
+        </div>
+
+        <h1 class="form-title">会员信息登记</h1>
+
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <form method="post" novalidate id="register-form">
+            {% csrf_token %}
+            {{ form.website }}{{ form.ts }}
+
+            <!-- 基本信息 -->
+            <div class="form-group">
+                <h2 class="group-title">基本信息</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="{{ form.name.id_for_label }}">姓名 <span class="req">*</span></label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<p class="field-error">{{ form.name.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label>性别 <span class="req">*</span></label>
+                        <div class="radio-group">{{ form.gender }}</div>
+                        {% if form.gender.errors %}<p class="field-error">{{ form.gender.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.town.id_for_label }}">镇街 <span class="req">*</span></label>
+                        {{ form.town }}
+                        {% if form.town.errors %}<p class="field-error">{{ form.town.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.phone.id_for_label }}">手机号 <span class="req">*</span></label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<p class="field-error">{{ form.phone.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学业与政治面貌 -->
+            <div class="form-group">
+                <h2 class="group-title">学业与政治面貌</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="{{ form.school.id_for_label }}">学校 <span class="req">*</span></label>
+                        {{ form.school }}
+                        {% if form.school.errors %}<p class="field-error">{{ form.school.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.major_grade.id_for_label }}">专业年级 <span class="req">*</span></label>
+                        {{ form.major_grade }}
+                        {% if form.major_grade.errors %}<p class="field-error">{{ form.major_grade.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="{{ form.graduation_year.id_for_label }}">毕业年份 <span class="req">*</span></label>
+                        {{ form.graduation_year }}
+                        {% if form.graduation_year.errors %}<p class="field-error">{{ form.graduation_year.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label>政治面貌 <span class="req">*</span></label>
+                        <div class="radio-group">{{ form.political }}</div>
+                        {% if form.political.errors %}<p class="field-error">{{ form.political.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 其他信息 -->
+            <div class="form-group">
+                <h2 class="group-title">其他信息</h2>
+                <div class="form-grid">
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.specialty.id_for_label }}">特长（选填）</label>
+                        {{ form.specialty }}
+                        {% if form.specialty.errors %}<p class="field-error">{{ form.specialty.errors|striptags }}</p>{% endif %}
+                    </div>
+
+                    <div class="form-field form-field-full">
+                        <label>参加返乡活动 <span class="req">*</span></label>
+                        <div class="radio-group">{{ form.join_return }}</div>
+                        {% if form.join_return.errors %}<p class="field-error">{{ form.join_return.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit" id="submit-btn">提交登记</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    // 提交后置灰并提示，防止重复点击
+    (function () {
+        var form = document.getElementById('register-form');
+        var btn = document.getElementById('submit-btn');
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+        });
+    })();
+</script>
+{% endblock %}

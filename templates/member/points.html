@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}会员积分查询 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}查询武大联会员积分：按会员编号或姓名查看五个版块的加分构成、扣分情况与积分兑换档位。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="points-page">
+    <div class="member-switch">
+        <a href="{% url 'member:register' %}">信息登记</a>
+        <a class="is-active" href="{% url 'member:points' %}">积分查询</a>
+        <a href="{% url 'member:claims' %}">积分申报</a>
+        <a href="{% url 'governance:index' %}">共治建议</a>
+    </div>
+
+    <div class="points-search-card">
+        <h1 class="points-title">会员积分查询</h1>
+        <p class="points-sub">输入会员编号或本人姓名，查看本学年积分构成与加分明细</p>
+
+        <form class="points-search" method="get" action="{% url 'member:points' %}" role="search">
+            <label class="sr-only" for="q">会员编号或姓名</label>
+            <input type="text" id="q" name="q" value="{{ q }}" placeholder="会员编号（如 wdl11111）或姓名" autocomplete="off" required>
+            <button type="submit">查询积分</button>
+        </form>
+
+        <p class="points-tip">积分周期：{{ cycle_start|date:"Y年n月j日" }} — {{ cycle_end|date:"Y年n月j日" }}，每年 9 月 1 日清零重计；每月 20—25 日为公示期，可申请复核</p>
+
+        <a class="points-download" href="{% url 'member:points_policy' %}">
+            <span class="points-download-ic" aria-hidden="true">↓</span>
+            <span class="points-download-text">下载《会员积分管理办法》<em>Word 文档</em></span>
+        </a>
+    </div>
+
+    {% if not_found %}
+    <div class="points-empty">
+        没有查询到「{{ q }}」的积分记录。请核对会员编号或姓名；新入会会员的积分由组织部录入后才会显示
+    </div>
+    {% endif %}
+
+    {% if matches %}
+    <div class="points-card">
+        <h2 class="points-card-title">找到 {{ matches|length }} 位同名会员</h2>
+        <p class="points-card-hint">请点击自己的会员编号查看积分</p>
+        <div class="points-match-list">
+            {% for m in matches %}
+            <a class="points-match" href="{% url 'member:points' %}?q={{ m.member_no }}">
+                <span class="points-match-name">{{ m.name }}</span>
+                <span class="points-match-no">{{ m.member_no }}</span>
+                <span class="points-match-score">{{ m.total }} 分</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if member %}
+    <div class="points-card points-profile">
+        <div class="points-profile-main">
+            <div class="points-profile-name">{{ member.name }}</div>
+            <div class="points-profile-no">会员编号 {{ member.member_no }}</div>
+        </div>
+        <div class="points-profile-total">
+            <strong>{{ total }}</strong>
+            <span>本学年累计积分</span>
+        </div>
+    </div>
+
+    <div class="points-grid">
+        <div class="points-card">
+            <h2 class="points-card-title">版块构成</h2>
+            <div class="points-bars">
+                {% for s in section_stats %}
+                <div class="points-bar-row">
+                    <span class="points-bar-label">{{ s.label }}</span>
+                    <span class="points-bar-track"><i style="width: {{ s.percent }}%"></i></span>
+                    <span class="points-bar-value">{{ s.value }}{% if s.count %}<em>{{ s.count }} 项</em>{% endif %}</span>
+                </div>
+                {% endfor %}
+                {% if discipline %}
+                <div class="points-bar-row is-minus">
+                    <span class="points-bar-label">{{ discipline_label.1 }}</span>
+                    <span class="points-bar-track"><i style="width: {{ discipline_percent }}%"></i></span>
+                    <span class="points-bar-value">{{ discipline }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="points-sum">
+                <span>加分合计 <b>+{{ earn }}</b></span>
+                <span>扣分合计 <b class="is-minus">{{ deduct }}</b></span>
+                {% if history_count %}
+                <span class="points-sum-note">另有 {{ history_count }} 条往期记录（往期积分已清零，不计入本学年）</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="points-card">
+            <h2 class="points-card-title">积分档位</h2>
+            <div class="points-tier-now">
+                <span>{{ total }} 分</span>
+                {% if next_tier %}
+                <em>距 {{ next_tier.0 }} 分档还差 {{ next_gap }} 分</em>
+                {% else %}
+                <em>已达最高档位</em>
+                {% endif %}
+            </div>
+            <div class="points-progress"><i style="width: {{ progress }}%"></i></div>
+            <ul class="points-tier-list">
+                {% for score, gift in tiers %}
+                <li class="{% if total >= score %}is-reached{% endif %}">
+                    <span class="points-tier-score">{{ score }} 分</span>
+                    <span class="points-tier-gift">{{ gift }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <p class="points-card-hint">
+                {% if can_promote %}已满足干部选聘同等条件优先（20 分）门槛{% else %}积分达 20 分可获定制纪念品，并作为干部选聘优先参考{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="points-card">
+        <h2 class="points-card-title">加分明细</h2>
+        {% if records %}
+        <div class="points-table-wrap">
+            <table class="points-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>版块</th>
+                        <th>事项</th>
+                        <th class="num">分值</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.happened_on|date:"Y-m-d" }}</td>
+                        <td><span class="points-tag{% if r.points < 0 %} is-minus{% endif %}">{{ r.get_section_display }}</span></td>
+                        <td>
+                            {{ r.item }}
+                            {% if r.note %}<span class="points-note">{{ r.note }}</span>{% endif %}
+                        </td>
+                        <td class="num {% if r.points < 0 %}is-minus{% endif %}">{% if r.points > 0 %}+{% endif %}{{ r.points }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">本学年合计</td>
+                        <td class="num">{{ total }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <p class="points-empty is-inline">本学年暂无积分记录，参与活动后由组织部统一录入</p>
+        {% endif %}
+    </div>
+
+    <p class="points-foot-note">
+        积分依据<a href="{% url 'member:points_policy' %}">《重庆市武隆区大学生联谊会会员积分管理办法》</a>执行；对积分记录有异议，请在每月 20—25 日公示期内联系组织部申请复核
+    </p>
+    {% endif %}
+
+    <p class="points-back"><a href="{% url 'member:register' %}">← 返回会员信息登记</a></p>
+</section>
+{% endblock %}

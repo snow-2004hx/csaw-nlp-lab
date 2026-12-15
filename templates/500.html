@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}访问出错 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}页面暂时无法访问，请稍后重试。{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="error-code">500</div>
+    <h1>服务暂时开了小差</h1>
+    <p>页面加载时出现异常，请稍后重试；如果持续出现，可联系平台运营方 CSAW 综合职能中心</p>
+    <div class="error-actions">
+        <a class="btn" href="{% url 'home' %}">返回首页</a>
+    </div>
+</section>
+{% endblock %}

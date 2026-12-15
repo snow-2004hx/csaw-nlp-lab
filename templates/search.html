@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}全站搜索{% if keyword %}：{{ keyword }}{% endif %} · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}在武隆大学生联谊会服务平台内检索资讯、活动与部门专栏。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>全站搜索</h1>
+    <p>一次检索资讯、活动与部门专栏</p>
+</section>
+
+<form class="search-bar" method="get" action="{% url 'search' %}" role="search">
+    <input type="text" name="q" value="{{ keyword }}" placeholder="输入关键词，如：返乡、招新、志愿服务" aria-label="全站搜索关键词" autofocus>
+    <button type="submit" class="btn">搜索</button>
+    {% if keyword %}
+    <a class="search-reset" href="{% url 'search' %}">清除</a>
+    {% endif %}
+</form>
+
+{% if keyword %}
+    {% if total %}
+    <p class="search-result">“{{ keyword }}” 共找到 {{ total }} 条结果，按栏目分组显示{% if semantic_hits %}（其中 {{ semantic_hits }} 条由 TF-IDF 向量语义召回）{% endif %}</p>
+
+    {% for label, kind, items in groups %}
+        {% if items %}
+        <section class="search-group">
+            <div class="search-group-head">
+                <h2>{{ label }}</h2>
+                <span class="search-group-count">{{ items|length }} 条</span>
+            </div>
+
+            <div class="result-list">
+                {% for item in items %}
+                <a class="result-row" href="{% if kind == 'news' %}{{ item.get_absolute_url }}{% elif kind == 'activity' %}{{ item.get_absolute_url }}{% else %}{% url 'organization:dept' item.slug %}{% endif %}">
+                    <div class="result-title">{% if kind == 'dept' %}{{ item.hl_name }}{% else %}{{ item.hl_title }}{% endif %}</div>
+                    <div class="result-meta">
+                        {% if item.score %}<span class="tag">相关度 {{ item.score }}</span>{% endif %}
+                        {% if kind == 'news' %}
+                        <span>{{ item.published_at|date:"Y-m-d" }}</span>
+                        {% if item.is_pinned %}<span class="tag tag-pin">置顶</span>{% endif %}
+                        {% elif kind == 'activity' %}
+                        <span>{{ item.start_date|date:"Y-m-d" }}</span>
+                        {% if item.location %}<span>{{ item.location }}</span>{% endif %}
+                        {% else %}
+                        <span>{{ item.center_label }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="result-summary">{{ item.hl_summary }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    {% endfor %}
+    {% else %}
+    <div class="empty-box">
+        <p>没有找到与“{{ keyword }}”相关的内容</p>
+        <p class="empty-hint">试试更短的关键词，或从下面的入口按栏目浏览</p>
+    </div>
+    {% endif %}
+{% else %}
+<p class="search-lede">输入关键词即可跨栏目查找</p>
+{% endif %}
+
+{% if not keyword or not total %}
+<section class="search-group">
+    <div class="search-group-head">
+        <h2>按栏目浏览</h2>
+    </div>
+    <div class="search-entries">
+        <a class="search-entry" href="{% url 'news:list' %}">
+            <strong>资讯要闻</strong>
+            <span>联谊会动态、通知公告与活动回顾</span>
+        </a>
+        <a class="search-entry" href="{% url 'activity:list' %}">
+            <strong>活动掠影</strong>
+            <span>实践活动、志愿项目与返乡记录</span>
+        </a>
+        <a class="search-entry" href="{% url 'gallery:index' %}">
+            <strong>乡愁</strong>
+            <span>武隆籍学子实名交流墙</span>
+        </a>
+        <a class="search-entry" href="{% url 'organization:index' %}">
+            <strong>组织架构</strong>
+            <span>主席团、三大中心与部门专栏</span>
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

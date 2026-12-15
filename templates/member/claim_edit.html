@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}修改申报 · 武隆大学生联谊会服务平台{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="points-page">
+    <div class="member-switch">
+        <a href="{% url 'member:register' %}">信息登记</a>
+        <a href="{% url 'member:points' %}">积分查询</a>
+        <a class="is-active" href="{% url 'member:claims' %}">积分申报</a>
+        <a href="{% url 'governance:index' %}">共治建议</a>
+    </div>
+
+    <div class="form-card">
+        <div class="privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <span>该申报已被驳回，可核对材料后修改并重新提交。带 <span class="req">*</span> 为必填项</span>
+        </div>
+
+        <h1 class="form-title">修改申报（{{ claim.number }}）</h1>
+        {% if claim.review_note %}
+        <div class="form-alert">驳回原因：{{ claim.review_note }}</div>
+        {% endif %}
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <form method="post" novalidate id="claim-form" enctype="multipart/form-data"
+              action="{% url 'member:claim_edit' claim.pk %}">
+            {% csrf_token %}
+            {{ form.website }}{{ form.ts }}
+
+            <div class="form-group">
+                <h2 class="group-title">基本信息</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="{{ form.name.id_for_label }}">真实姓名 <span class="req">*</span></label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<p class="field-error">{{ form.name.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.member_no.id_for_label }}">会员编号 <span class="req">*</span></label>
+                        {{ form.member_no }}
+                        {% if form.member_no.errors %}<p class="field-error">{{ form.member_no.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.claim_type.id_for_label }}">加分类型 <span class="req">*</span></label>
+                        {{ form.claim_type }}
+                        {% if form.claim_type.errors %}<p class="field-error">{{ form.claim_type.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.item.id_for_label }}">活动/事项名称 <span class="req">*</span></label>
+                        {{ form.item }}
+                        {% if form.item.errors %}<p class="field-error">{{ form.item.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.happened_on.id_for_label }}">发生日期 <span class="req">*</span></label>
+                        {{ form.happened_on }}
+                        {% if form.happened_on.errors %}<p class="field-error">{{ form.happened_on.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h2 class="group-title">证明材料与说明</h2>
+                {% if claim.attachments.count %}
+                <div class="claim-files-old">
+                    已上传材料：
+                    {% for a in claim.attachments.all %}<a href="{{ a.file.url }}" target="_blank" rel="noopener">{{ a.original_name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}
+                </div>
+                {% endif %}
+                <div class="form-grid">
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.attachments.id_for_label }}">补充材料（可选）</label>
+                        {{ form.attachments }}
+                        <p class="field-hint">可继续上传 jpg、png、pdf，单份不超过 2MB，连同原有材料最多 3 份</p>
+                        {% if form.attachments.errors %}<p class="field-error">{{ form.attachments.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.note.id_for_label }}">补充说明（选填）</label>
+                        {{ form.note }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-outline" href="{% url 'member:claims' %}">返回列表</a>
+                <button type="submit" class="btn btn-submit" id="submit-btn">重新提交</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+(function () {
+    var form = document.getElementById('claim-form');
+    var btn = document.getElementById('submit-btn');
+    form.addEventListener('submit', function () {
+        btn.disabled = true;
+        btn.textContent = '提交中...';
+    });
+})();
+</script>
+{% endblock %}

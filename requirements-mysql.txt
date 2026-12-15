@@ -1,0 +1,5 @@
+# 仅 DB_ENGINE=mysql / mariadb 时安装；SQLite 服务器不需要本文件。
+# 编译前需先装系统库：apt-get install -y default-libmysqlclient-dev pkg-config build-essential
+#
+# mysqlclient：Django 的 MySQL 后端驱动。
+mysqlclient==2.2.8

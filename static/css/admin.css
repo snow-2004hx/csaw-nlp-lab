@@ -1,0 +1,2135 @@
+/* ==========================================================================
+   武隆大学生联谊会 · 管理端主题
+   深绿品牌色，简洁正式，与前台站点保持一致
+   ========================================================================== */
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+    --primary: #1f6f54;
+    --secondary: #154c39;
+    --accent: #d9c48a;
+    --primary-fg: #fff;
+
+    --body-fg: #24312b;
+    --body-bg: #f4f7f5;
+    --body-quiet-color: #7c8b85;
+    --body-medium-color: #4d5b55;
+    --body-loud-color: #16201b;
+
+    --header-color: #eaf4ee;
+    --header-branding-color: #fff;
+    --header-bg: #154c39;
+    --header-link-color: #d7e9e0;
+
+    --breadcrumbs-fg: #6d7d76;
+    --breadcrumbs-link-fg: #1f6f54;
+    --breadcrumbs-bg: #fff;
+
+    --link-fg: #1f6f54;
+    --link-hover-color: #154c39;
+    --link-selected-fg: #154c39;
+
+    --hairline-color: #e6ece8;
+    --border-color: #dde5e0;
+    --error-fg: #c0392b;
+
+    --message-success-bg: #edf7f1;
+    --message-warning-bg: #fdf6e7;
+    --message-error-bg: #fbeeec;
+    --message-info-bg: #eef4f7;
+
+    --darkened-bg: #f7faf8;
+    --selected-bg: #eef6f1;
+    --selected-row: #eef6f1;
+
+    --button-fg: #fff;
+    --button-bg: #1f6f54;
+    --button-hover-bg: #175a44;
+    --default-button-bg: #154c39;
+    --default-button-hover-bg: #1f6f54;
+
+    --close-button-bg: #8b9a93;
+    --close-button-hover-bg: #6f7e77;
+    --delete-button-bg: #c0392b;
+    --delete-button-hover-bg: #a13024;
+
+    color-scheme: light;
+}
+
+/* ---------- 基础 ---------- */
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    background: var(--body-bg);
+    color: var(--body-fg);
+}
+
+/* 管理端固定浅色，隐藏主题切换按钮，避免深色下品牌色错乱 */
+.theme-toggle {
+    display: none !important;
+}
+
+a:link,
+a:visited {
+    color: var(--link-fg);
+}
+
+/* ---------- 顶栏 ---------- */
+
+#header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 60px;
+    padding: 0 24px;
+    background: linear-gradient(90deg, #154c39 0%, #1c6049 100%);
+    color: var(--header-color);
+}
+
+#branding {
+    display: flex;
+    align-items: center;
+    padding: 0;
+}
+
+#site-name {
+    display: flex;
+    align-items: center;
+}
+
+#site-name a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.csaw-badge {
+    display: block;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.28));
+}
+
+#branding #site-name a,
+#branding #site-name a .csaw-brand {
+    color: #fff;
+}
+
+.csaw-brand {
+    display: flex;
+    flex-direction: column;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+}
+
+.csaw-brand em {
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+/* 顶栏角色标识：二级管理员显示所属组 */
+.csaw-role {
+    margin-left: 10px;
+    padding: 2px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .csaw-role {
+        display: none;
+    }
+}
+
+#user-tools {
+    order: 2;
+    margin-left: auto;
+    font-size: 12.5px;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+#user-tools strong {
+    color: #fff;
+    font-weight: 600;
+}
+
+#user-tools a,
+#user-tools button {
+    color: rgba(255, 255, 255, 0.86);
+    border-bottom: none;
+    font-size: 12.5px;
+}
+
+#user-tools a:hover,
+#user-tools button:hover {
+    color: #fff;
+}
+
+/* 顶栏里两个区块的顺序：品牌（靠左）→ 账号操作（靠右） */
+#branding {
+    order: 0;
+}
+
+/* ---------- 面包屑 ---------- */
+
+div.breadcrumbs {
+    padding: 12px 24px;
+    background: var(--breadcrumbs-bg);
+    border-bottom: 1px solid var(--hairline-color);
+    font-size: 12.5px;
+    color: var(--breadcrumbs-fg);
+}
+
+div.breadcrumbs a {
+    color: var(--breadcrumbs-link-fg);
+}
+
+/* ---------- 主体容器 ---------- */
+
+.main {
+    padding: 0;
+}
+
+#content {
+    padding: 26px 24px 40px;
+}
+
+/* 宽屏时内容不再一路拉满，整体居中，比例更稳 */
+@media (min-width: 1440px) {
+    #content {
+        max-width: 1240px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #16241d;
+}
+
+h2 {
+    font-size: 14px;
+}
+
+/* ---------- 仪表盘 ---------- */
+
+/* Django 默认把 dashboard 的 #content 写死 600px，宽屏下会挤在左边 */
+.dashboard #content {
+    width: auto;
+    max-width: none;
+}
+
+.csaw-dash {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.csaw-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.csaw-hero h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: 1px;
+}
+
+.csaw-hero p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--body-quiet-color);
+    letter-spacing: 0.3px;
+}
+
+.csaw-hero-user {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 14px;
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--body-quiet-color);
+}
+
+.csaw-hero-user strong {
+    font-size: 13px;
+    color: #1f6f54;
+}
+
+.csaw-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+/* 工作台卡片/条目/按钮均为链接：admin 原生 a:not(...) 规则带 ID 排除项、特异性更高，
+   会压过普通 text-decoration:none，这里用 !important 强制去掉下划线，避免数字 0 下裂成两点 */
+.csaw-stat,
+.csaw-row-main,
+.csaw-row-add,
+.csaw-log-text a,
+.csaw-stat *,
+.csaw-row-main *,
+.csaw-row-add *,
+.csaw-log-text a * {
+    text-decoration: none !important;
+}
+
+.csaw-stat {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16, 45, 32, 0.04);
+    text-decoration: none;
+    transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.csaw-stat:hover {
+    border-color: #b9d5c8;
+    box-shadow: 0 4px 14px rgba(16, 45, 32, 0.08);
+    transform: translateY(-1px);
+}
+
+.csaw-stat-label {
+    font-size: 12.5px;
+    color: var(--body-quiet-color);
+    letter-spacing: 0.5px;
+}
+
+.csaw-stat strong {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #16241d;
+    letter-spacing: 0.5px;
+}
+
+.csaw-stat-foot {
+    font-size: 11.5px;
+    color: #9aa9a2;
+}
+
+.csaw-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.csaw-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.csaw-card {
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(16, 45, 32, 0.04);
+}
+
+.csaw-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 22px 13px;
+    border-bottom: 1px solid var(--hairline-color);
+    background: #fbfdfc;
+}
+
+.csaw-card-head h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #1b2c23;
+}
+
+.csaw-card-head h2::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 13px;
+    margin-right: 8px;
+    border-radius: 2px;
+    background: #1f6f54;
+    vertical-align: -1px;
+}
+
+.csaw-card-head p {
+    margin: 0;
+    font-size: 11.5px;
+    color: #a3b1aa;
+}
+
+.csaw-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.csaw-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border-top: 1px solid #f1f5f3;
+}
+
+.csaw-row:first-child {
+    border-top: none;
+}
+
+.csaw-row:hover {
+    background: #fafdfb;
+}
+
+.csaw-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+}
+
+.csaw-row-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1b2c23;
+}
+
+.csaw-row-main:hover .csaw-row-title {
+    color: #1f6f54;
+}
+
+.csaw-row-title em {
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #9aa9a2;
+}
+
+.csaw-row-desc {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #8b9a93;
+}
+
+.csaw-row-add {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border: 1px solid #d6e6dd;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #1f6f54 !important;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.18s, border-color 0.18s;
+}
+
+.csaw-row-add:hover {
+    background: #eef6f1;
+    border-color: #1f6f54;
+}
+
+.csaw-log {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+}
+
+.csaw-log li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 22px;
+}
+
+.csaw-log-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: #9aa9a2;
+}
+
+.csaw-log-dot--add {
+    background: #2e9c72;
+}
+
+.csaw-log-dot--chg {
+    background: #d9a441;
+}
+
+.csaw-log-dot--del {
+    background: #c0392b;
+}
+
+.csaw-log-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 12.5px;
+    color: #2b3a32;
+}
+
+.csaw-log-text em {
+    font-style: normal;
+    font-size: 11px;
+    color: #a3b1aa;
+}
+
+.csaw-log-empty {
+    margin: 0;
+    padding: 18px 22px;
+    font-size: 12.5px;
+    color: var(--body-quiet-color);
+}
+
+/* ---------- 列表页 / 表单页通用 ---------- */
+
+.module {
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.module caption,
+.module h2,
+.module > h2,
+.inline-group h2,
+fieldset.module h2 {
+    padding: 11px 18px;
+    background: #f2f8f5;
+    color: #1b3a2c;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: none;
+}
+
+.module caption a.section,
+.module caption a.section:link,
+.module caption a.section:visited {
+    color: #1b3a2c;
+}
+
+/* 变更列表 */
+#changelist {
+    background: transparent;
+}
+
+#changelist .changelist-form-container {
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#changelist table {
+    border: none;
+}
+
+#changelist table thead th {
+    padding: 11px 12px;
+    background: #f6faf8;
+    border-bottom: 1px solid var(--hairline-color);
+    font-size: 12px;
+    font-weight: 600;
+    color: #4d5b55;
+}
+
+#changelist table thead th a {
+    color: #4d5b55;
+}
+
+#changelist table tbody td,
+#changelist table tbody th {
+    padding: 11px 12px;
+    border-bottom: 1px solid #f2f6f4;
+    font-size: 13px;
+}
+
+#changelist table tbody tr:hover {
+    background: #fafdfb;
+}
+
+#changelist .paginator {
+    padding: 12px 18px;
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    font-size: 12.5px;
+}
+
+#changelist-filter {
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#changelist-filter h2 {
+    padding: 11px 16px;
+    background: #f2f8f5;
+    color: #1b3a2c;
+    font-size: 12.5px;
+    letter-spacing: 0.6px;
+    text-transform: none;
+}
+
+#changelist-filter h3 {
+    font-size: 12px;
+    color: #7c8b85;
+    font-weight: 600;
+}
+
+#changelist-filter li.selected a {
+    color: #154c39;
+    font-weight: 600;
+}
+
+/* 表单 */
+fieldset.module {
+    padding: 0 0 6px;
+}
+
+.form-row {
+    padding: 14px 20px;
+    border-top: 1px solid #f2f6f4;
+    border-bottom: none;
+}
+
+.form-row:first-of-type {
+    border-top: none;
+}
+
+.form-row label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #3f4f47;
+}
+
+.form-row .vTextField,
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row input[type="email"],
+.form-row input[type="url"],
+.form-row input[type="password"],
+.form-row select {
+    width: 100%;
+    max-width: 520px;
+    box-sizing: border-box;
+}
+
+.form-row textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 84px;
+    box-sizing: border-box;
+}
+
+.form-row input[type="date"],
+.form-row input[type="time"],
+.form-row .vDateField,
+.form-row .vTimeField {
+    width: auto;
+    min-width: 160px;
+}
+
+.form-multiline .form-row textarea {
+    min-height: 100px;
+}
+
+.aligned label {
+    font-size: 12.5px;
+    color: #4d5b55;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+textarea,
+select,
+.vTextField {
+    height: auto;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid #d8e2dc;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 13px;
+    line-height: 1.45;
+    font-family: inherit;
+    color: #24312b;
+}
+
+textarea {
+    min-height: 84px;
+    line-height: 1.7;
+}
+
+select {
+    padding-right: 12px;
+}
+
+/* 关联字段：下拉框与「修改/新增/查看」图标同一行，避免图标掉到下一行 */
+.form-row .related-widget-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 520px;
+}
+
+.form-row .related-widget-wrapper select {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+}
+
+.form-row .related-widget-wrapper .related-widget-wrapper-link {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.vTextField:focus {
+    outline: none;
+    border-color: #1f6f54;
+    box-shadow: 0 0 0 3px rgba(31, 111, 84, 0.1);
+}
+
+.help,
+p.help,
+form p.help,
+div.help {
+    font-size: 11.5px;
+    color: #8b9a93;
+}
+
+/* 按钮 */
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--button-bg);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.18s;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+a.button:hover {
+    background: var(--button-hover-bg);
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+    background: var(--default-button-bg);
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+    background: var(--default-button-hover-bg);
+}
+
+.submit-row {
+    padding: 14px 18px;
+    background: #fff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+}
+
+/* ---------- 登录页 ---------- */
+
+body.login {
+    background: #eef3f0;
+}
+
+body.login #container {
+    width: 404px;
+    max-width: calc(100vw - 32px);
+    margin: 11vh auto 0;
+    background: #fff;
+    border: 1px solid #dde5e0;
+    border-radius: 16px;
+    box-shadow: 0 12px 34px rgba(16, 45, 32, 0.08);
+    overflow: hidden;
+}
+
+body.login #header {
+    min-height: 0;
+    padding: 24px 26px 20px;
+    background: linear-gradient(135deg, #154c39 0%, #1f6f54 100%);
+}
+
+body.login #branding {
+    width: 100%;
+}
+
+body.login #site-name a {
+    gap: 12px;
+}
+
+body.login .csaw-badge {
+    width: 40px;
+    height: 40px;
+}
+
+body.login .csaw-brand {
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+body.login .csaw-brand em {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    color: rgba(255, 255, 255, 0.66);
+}
+
+body.login #content {
+    padding: 26px 26px 24px;
+}
+
+body.login #content-main {
+    width: 100%;
+}
+
+body.login .form-row {
+    padding: 0;
+    margin-bottom: 18px;
+    border: none;
+}
+
+body.login .form-row label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4d5b55;
+}
+
+body.login .form-row input[type="text"],
+body.login .form-row input[type="password"] {
+    width: 100%;
+    max-width: none;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+/* 登录按钮：整行、实心，不再套一层白色圆角框 */
+body.login .submit-row {
+    margin: 22px 0 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    text-align: center;
+}
+
+body.login .submit-row input {
+    display: block;
+    float: none;
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    border-radius: 8px;
+    background: #175a44;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-indent: 6px;
+}
+
+body.login .submit-row input:hover {
+    background: #1f6f54;
+}
+
+body.login .password-reset-link,
+body.login .login-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+}
+
+body.login .password-reset-link a,
+body.login p a {
+    color: #7c8b85;
+    text-decoration: none;
+}
+
+body.login .password-reset-link a:hover {
+    color: #1f6f54;
+    text-decoration: underline;
+}
+
+body.login .errornote {
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+}
+
+body.login #footer {
+    display: none;
+}
+
+
+.submit-row a.deletelink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    height: auto;
+    box-sizing: border-box;
+    padding: 9px 20px;
+    border-radius: 8px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* 对象工具条 */
+.object-tools {
+    margin: 0 0 14px;
+}
+
+.object-tools a,
+.object-tools a:link,
+.object-tools a:visited {
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: #1f6f54;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.object-tools a:hover {
+    background: #154c39;
+}
+
+/* 侧边导航 */
+#nav-sidebar {
+    background: #fff;
+    border-right: 1px solid var(--hairline-color);
+}
+
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+    color: #154c39;
+    font-weight: 700;
+}
+
+#nav-sidebar .current-model {
+    background: #eef6f1;
+}
+
+/* 消息条 */
+.messagelist li {
+    border-radius: 8px;
+    font-size: 12.5px;
+}
+
+/* 页脚 */
+#footer {
+    padding: 14px 24px 26px;
+    font-size: 11.5px;
+    color: #a3b1aa;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1024px) {
+    .csaw-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .csaw-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    /* 顶栏改为上下两行：品牌一行、账号操作一行 */
+    #header {
+        display: block;
+        padding: 12px 14px 13px;
+    }
+
+    #branding {
+        float: none;
+        width: 100%;
+        margin: 0;
+    }
+
+    /* 用户栏另起一行并允许换行，避免整页被撑出横向滚动 */
+    #user-tools {
+        float: none;
+        clear: both;
+        order: 1;
+        width: 100%;
+        margin: 4px 0 0;
+        font-size: 11.5px;
+        line-height: 1.9;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    #user-tools a {
+        white-space: nowrap;
+    }
+
+    #logout-form {
+        display: inline;
+        margin: 0;
+    }
+
+    #logout-form button {
+        padding: 0;
+        font-size: 11.5px;
+        vertical-align: baseline;
+    }
+
+    #content {
+        padding: 18px 12px 30px;
+    }
+
+    .csaw-hero h1 {
+        font-size: 22px;
+    }
+
+    .csaw-hero p {
+        font-size: 12.5px;
+        line-height: 1.75;
+    }
+
+    .csaw-hero {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .csaw-stat {
+        padding: 14px 16px;
+    }
+
+    .csaw-row {
+        padding: 13px 16px;
+    }
+
+    .csaw-card-head {
+        padding: 13px 16px 11px;
+    }
+
+    /* 列表页与表单页：表格横向滚动，按钮整宽排列 */
+    #changelist-form,
+    #changelist .results,
+    .inline-group {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .submit-row {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .submit-row input,
+    .submit-row a {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    .submit-row a.deletelink {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        height: auto;
+        padding: 9px 20px;
+        line-height: 1.4;
+    }
+
+    .form-row,
+    .aligned .form-row {
+        padding: 12px 14px;
+    }
+
+    .form-row .vTextField,
+    .form-row input[type="text"],
+    .form-row input[type="number"],
+    .form-row input[type="email"],
+    .form-row input[type="url"],
+    .form-row input[type="password"],
+    .form-row select,
+    .form-row .related-widget-wrapper {
+        max-width: 100%;
+    }
+
+    /* 字段容器限宽，控件整宽，避免右侧被切 */
+    .form-row .flex-container,
+    .aligned .form-row .flex-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .form-row .flex-container input,
+    .form-row .flex-container select,
+    .form-row .flex-container textarea,
+    .form-row .flex-container .related-widget-wrapper {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* 关联字段的下拉框让出图标位置，保持同一行 */
+    .form-row .flex-container .related-widget-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-row .flex-container .related-widget-wrapper select {
+        width: auto;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    /* 勾选项保持一行：复选框 + 文字 */
+    .form-row .flex-container .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-row .flex-container .checkbox label {
+        display: inline;
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+    .form-row .flex-container .checkbox input {
+        margin: 0;
+        min-height: 0;
+        width: auto;
+    }
+}
+
+/* ---------- 共治建议：列表状态标签 ---------- */
+.gov-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.gov-status--pending {
+    background: #eef2f4;
+    color: #5b6b75;
+}
+
+.gov-status--processing {
+    background: #eef6f1;
+    color: #1f6f54;
+}
+
+.gov-status--replied,
+.gov-status--closed {
+    background: #e6f2ec;
+    color: #17624a;
+}
+
+/* 共治建议列表：固定列宽，编号与时间不换行，摘要列占剩余宽度 */
+body.app-governance.model-suggestion.change-list #result_list {
+    table-layout: fixed;
+    width: 100%;
+}
+
+body.app-governance.model-suggestion.change-list #result_list .column-number {
+    width: 168px;
+}
+
+body.app-governance.model-suggestion.change-list #result_list .column-category {
+    width: 82px;
+}
+
+body.app-governance.model-suggestion.change-list #result_list .column-status_badge {
+    width: 78px;
+}
+
+body.app-governance.model-suggestion.change-list #result_list .column-created_at {
+    width: 142px;
+}
+
+#result_list .field-number,
+#result_list .field-number a {
+    white-space: nowrap;
+}
+
+#result_list .field-content_brief {
+    white-space: normal;
+    line-height: 1.65;
+    color: #4d5b55;
+}
+
+#result_list .field-due_on,
+#result_list .field-created_at {
+    white-space: nowrap;
+}
+
+
+/* ==========================================================================
+   2026-12 管理端视觉升级
+   目标：宽屏铺满、间距统一、字阶清晰，列表与表单页同一套规格
+   ========================================================================== */
+
+/* ---------- 容器与顶栏 ---------- */
+
+body:not(.login) #content {
+    padding: 28px 34px 56px;
+}
+
+@media (min-width: 1440px) {
+    body:not(.login) #content {
+        max-width: 1560px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+.dashboard #content {
+    max-width: none;
+}
+
+@media (min-width: 1440px) {
+    .dashboard #content {
+        max-width: 1600px;
+    }
+}
+
+body:not(.login) #header {
+    min-height: 64px;
+    padding: 0 30px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+}
+
+body:not(.login) #user-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+body:not(.login) #user-tools a,
+body:not(.login) #user-tools button {
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    transition: background 0.16s, color 0.16s;
+}
+
+body:not(.login) #user-tools a:hover,
+body:not(.login) #user-tools button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+body:not(.login) div.breadcrumbs {
+    padding: 16px 34px 0;
+    background: transparent;
+    border-bottom: none;
+    font-size: 12.5px;
+}
+
+body:not(.login) div.breadcrumbs a {
+    color: #6d7d76;
+}
+
+body:not(.login) div.breadcrumbs a:hover {
+    color: #1f6f54;
+}
+
+/* 有面包屑时不再重复顶部空白 */
+body:not(.login) div.breadcrumbs + #content {
+    padding-top: 14px;
+}
+
+body:not(.login) h1 {
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+
+/* ---------- 工作台 ---------- */
+
+.csaw-dash {
+    max-width: none;
+    margin: 0;
+}
+
+.csaw-hero {
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.csaw-hero h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+    line-height: 1.2;
+    letter-spacing: 0.5px;
+    color: #14261c;
+}
+
+.csaw-hero p {
+    font-size: 13px;
+    color: #728179;
+}
+
+.csaw-hero-user {
+    padding: 8px 16px;
+    border-color: #e2eae5;
+    font-size: 12.5px;
+    color: #7b8a83;
+}
+
+.csaw-hero-user strong {
+    font-size: 13.5px;
+}
+
+/* 统计卡：自适应等宽换行，末行自动均分铺满，不留整行空列 */
+.csaw-stats {
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.csaw-stat {
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 20px 22px;
+    border-color: #e5ece8;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.csaw-stat:hover {
+    border-color: #bcd8ca;
+    box-shadow: 0 8px 20px rgba(16, 45, 32, 0.07);
+    transform: translateY(-2px);
+}
+
+.csaw-stat-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6f7f77;
+    letter-spacing: 0.4px;
+}
+
+.csaw-stat strong {
+    font-size: 30px;
+    line-height: 1.05;
+    color: #12241b;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.csaw-stat-foot {
+    font-size: 11.5px;
+    color: #9aa9a2;
+}
+
+/* 分区卡片 */
+.csaw-columns {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.csaw-col {
+    gap: 14px;
+    min-width: 0;
+}
+
+/* 侧栏「系统与权限」卡片按内容高度排列，条目不再被垂直拉伸均分 */
+.csaw-card--sys {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 「会员与积分」条目纵向间距略宽于其他分组，其余分组保持统一紧凑间距 */
+.csaw-card--member .csaw-row {
+    padding: 18px 22px;
+}
+
+/* 「青年活动报名」条目少，按内容高度紧凑排列，不随主栏等高拉伸 */
+.csaw-col:not(.csaw-col--side) > .csaw-card--events {
+    flex: 0 0 auto;
+}
+
+.csaw-card--events .csaw-rows {
+    flex: 0 1 auto;
+}
+
+.csaw-card--events .csaw-row {
+    flex: 0 1 auto;
+    padding: 12px 22px;
+}
+
+/* 主栏卡片均分整列高度，撑满底部空缺；条目本身仍按内容高度紧凑排列 */
+.csaw-col:not(.csaw-col--side) > .csaw-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+}
+
+.csaw-col:not(.csaw-col--side) > .csaw-card .csaw-rows {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.csaw-col:not(.csaw-col--side) > .csaw-card .csaw-row {
+    flex: 1 1 auto;
+}
+
+/* 侧栏卡片按内容高度排列，不强行拉伸到与主栏等高 */
+.csaw-col--side {
+    display: flex;
+    flex-direction: column;
+}
+
+.csaw-card {
+    border-color: #e5ece8;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.csaw-card-head {
+    align-items: center;
+    padding: 15px 22px 14px;
+    background: #fff;
+    border-bottom: 1px solid #eef3f0;
+}
+
+.csaw-card-head h2 {
+    font-size: 14.5px;
+    letter-spacing: 0.3px;
+}
+
+.csaw-card-head h2::before {
+    height: 14px;
+    margin-right: 9px;
+}
+
+.csaw-card-head p {
+    font-size: 11.5px;
+    color: #9aa9a2;
+}
+
+.csaw-row {
+    gap: 12px;
+    padding: 13px 22px;
+    border-top: 1px solid #f1f5f3;
+}
+
+.csaw-row:hover {
+    background: #f9fcfb;
+}
+
+.csaw-row-main {
+    gap: 4px;
+}
+
+.csaw-row-title {
+    gap: 10px;
+    font-size: 13.5px;
+    color: #1b2c23;
+}
+
+.csaw-row-title em {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #f1f6f3;
+    font-size: 11px;
+    color: #6d7d76;
+    line-height: 1.6;
+}
+
+.csaw-row-desc {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #8b9a93;
+}
+
+.csaw-row-add {
+    padding: 6px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+/* 日志卡片按内容高度排列 */
+.csaw-card--log {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.csaw-log {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.csaw-log li {
+    padding: 10px 22px;
+}
+
+.csaw-log-text {
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+.csaw-log-text em {
+    font-size: 11px;
+    color: #a3b1aa;
+}
+
+.csaw-log-empty {
+    padding: 20px 22px;
+}
+
+/* ---------- 列表页 ---------- */
+
+#changelist .changelist-form-container {
+    align-items: flex-start;
+    border-color: #e5ece8;
+    border-radius: 12px;
+}
+
+#changelist .actions {
+    padding: 11px 16px;
+    background: #fbfdfc;
+    border-bottom: 1px solid #eef3f0;
+    font-size: 12.5px;
+    color: #4d5b55;
+}
+
+#changelist .actions select {
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 7px;
+}
+
+#changelist-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#changelist-search input[type="text"] {
+    min-height: 38px;
+    padding: 6px 12px;
+}
+
+#changelist table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 12px 14px;
+    background: #f6faf8;
+    border-bottom: 1px solid #e5ece8;
+    font-size: 12px;
+    color: #53635c;
+    white-space: nowrap;
+}
+
+#changelist table tbody td,
+#changelist table tbody th {
+    padding: 12px 14px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+#changelist table tbody th a,
+#changelist table tbody td.field-number a {
+    font-weight: 600;
+}
+
+#changelist .paginator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    border-color: #e5ece8;
+    color: #6d7d76;
+}
+
+#changelist .paginator a,
+#changelist .paginator .this-page {
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+#changelist .paginator .this-page {
+    background: #1f6f54;
+    color: #fff;
+}
+
+#changelist-filter {
+    border-color: #e5ece8;
+}
+
+#changelist-filter h3 {
+    margin: 16px 16px 8px;
+    font-size: 12px;
+    color: #53635c;
+}
+
+#changelist-filter ul {
+    padding: 0 16px 14px;
+}
+
+#changelist-filter li {
+    margin-bottom: 4px;
+    font-size: 12.5px;
+}
+
+/* ---------- 表单页 ---------- */
+
+fieldset.module {
+    border-color: #e5ece8;
+    border-radius: 12px;
+}
+
+fieldset.module h2 {
+    padding: 12px 20px;
+    font-size: 13px;
+    background: #f6faf8;
+    border-bottom: 1px solid #eef3f0;
+}
+
+.form-row {
+    padding: 16px 22px;
+}
+
+.form-row label {
+    font-size: 13px;
+    color: #3d4d45;
+}
+
+.help,
+p.help,
+form p.help,
+div.help {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #8b9a93;
+}
+
+.submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-color: #e5ece8;
+    border-radius: 12px;
+}
+
+.submit-row input,
+.submit-row a.button {
+    min-height: 38px;
+    padding: 0 20px;
+    font-size: 13px;
+}
+
+.object-tools a,
+.object-tools a:link,
+.object-tools a:visited {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1023px) {
+    .csaw-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .csaw-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 单列堆叠：侧栏不再等高拉伸，日志卡片按内容自适应 */
+    .csaw-col--side {
+        display: block;
+    }
+
+    .csaw-card--log {
+        flex: 0 0 auto;
+    }
+
+    .csaw-log {
+        flex: 0 1 auto;
+    }
+
+    .csaw-log li {
+        flex: 0 1 auto;
+    }
+
+    .csaw-card--sys {
+        flex: 0 1 auto;
+        display: block;
+    }
+
+    .csaw-card--sys .csaw-rows {
+        flex: 0 1 auto;
+    }
+
+    .csaw-card--sys .csaw-row {
+        flex: 0 1 auto;
+    }
+
+    .csaw-col:not(.csaw-col--side) > .csaw-card {
+        flex: 0 0 auto;
+        display: block;
+    }
+
+    .csaw-col:not(.csaw-col--side) > .csaw-card .csaw-rows {
+        flex: 0 1 auto;
+    }
+
+    .csaw-col:not(.csaw-col--side) > .csaw-card .csaw-row {
+        flex: 0 1 auto;
+    }
+}
+
+@media (max-width: 767px) {
+    body:not(.login) #content {
+        padding: 18px 12px 32px;
+    }
+
+    body:not(.login) div.breadcrumbs {
+        padding: 12px 12px 0;
+        font-size: 12px;
+    }
+
+    body:not(.login) div.breadcrumbs + #content {
+        padding-top: 12px;
+    }
+
+    body:not(.login) h1 {
+        font-size: 21px;
+    }
+
+    .csaw-hero {
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .csaw-hero h1 {
+        font-size: 22px;
+    }
+
+    .csaw-hero p {
+        font-size: 12.5px;
+        line-height: 1.7;
+    }
+
+    .csaw-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .csaw-stat {
+        flex: none;
+        padding: 15px 16px;
+    }
+
+    .csaw-stat strong {
+        font-size: 26px;
+    }
+
+    .csaw-card-head {
+        padding: 13px 16px 12px;
+    }
+
+    .csaw-row {
+        padding: 13px 16px;
+        gap: 12px;
+    }
+
+    .csaw-row-desc {
+        font-size: 11.5px;
+    }
+
+    .csaw-log li {
+        padding: 9px 16px;
+    }
+}
+
+/* ---------- 侧边导航（列表/表单页） ---------- */
+
+#nav-sidebar {
+    width: 264px;
+    padding: 14px 12px 26px;
+    background: #fff;
+    border-right: 1px solid #e5ece8;
+}
+
+#nav-sidebar #nav-filter {
+    position: static;
+    width: 100%;
+    margin: 0 0 12px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+}
+
+#nav-sidebar .module {
+    margin: 0 0 8px;
+    border: 1px solid #eef3f0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+
+#nav-sidebar .module caption {
+    padding: 7px 10px;
+    background: #f7faf8;
+    text-align: left;
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+}
+
+#nav-sidebar .module caption a.section,
+#nav-sidebar .module caption a.section:link {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #4d5b55;
+}
+
+#nav-sidebar .module th {
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 400;
+    background: transparent;
+}
+
+#nav-sidebar .module th a,
+#nav-sidebar .module th a:link {
+    color: #3b4b43;
+}
+
+#nav-sidebar .module tr:hover {
+    background: #f7fbf9;
+}
+
+#nav-sidebar .module td {
+    width: 1%;
+    padding: 0 8px 0 0;
+    white-space: nowrap;
+}
+
+#nav-sidebar .addlink {
+    font-size: 11.5px;
+    padding: 0;
+    background: none;
+    color: #1f6f54;
+}
+
+#nav-sidebar .current-model {
+    background: #eef6f1;
+    box-shadow: none;
+}
+
+/* ---------- 变更列表细化 ---------- */
+
+body.change-list #content {
+    max-width: none;
+}
+
+#changelist .results {
+    min-height: 0;
+}
+
+#changelist .actions .toplinks,
+#changelist .actions .date-hierarchy {
+    font-size: 12.5px;
+}
+
+#changelist .actions label {
+    font-size: 12.5px;
+}
+
+#changelist-filter {
+    border: 1px solid #e5ece8;
+    border-radius: 12px;
+    margin-left: 18px;
+}
+
+#changelist-filter h2 {
+    padding: 11px 16px;
+    background: #f7faf8;
+    border-bottom: 1px solid #eef3f0;
+    border-radius: 12px 12px 0 0;
+    font-size: 12.5px;
+}
+
+#changelist-filter ul {
+    border-bottom: none;
+}
+
+#changelist-filter li.selected {
+    border-left: 3px solid #1f6f54;
+    margin-left: -16px;
+    padding-left: 13px;
+}
+
+/* ---------- 表单页细化 ---------- */
+
+body.change-form #content,
+body.add-form #content {
+    max-width: 1180px;
+}
+
+/* Django 默认给 fieldset 标题加了深色边框，视觉升级后去掉 */
+fieldset.module h2,
+fieldset.module .fieldset-heading {
+    border: none !important;
+    border-bottom: 1px solid #eef3f0 !important;
+    border-radius: 12px 12px 0 0;
+}
+
+.form-row .vTextField,
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row input[type="email"],
+.form-row input[type="url"],
+.form-row input[type="password"],
+.form-row select {
+    max-width: 640px;
+}
+
+.form-row .related-widget-wrapper {
+    max-width: 640px;
+}
+
+input[type="file"] {
+    padding: 7px 0;
+    font-size: 12.5px;
+    color: #4d5b55;
+}
+
+.datetimeshortcuts,
+.datetimeshortcuts a {
+    font-size: 12px;
+    color: #1f6f54;
+}
+
+.form-row .checkbox-row label,
+.form-row label.inline {
+    font-weight: 400;
+    font-size: 12.5px;
+    color: #4d5b55;
+}
+
+/* 保存按钮靠右，删除留在左侧 */
+.submit-row {
+    justify-content: flex-end;
+}
+
+.submit-row a.deletelink {
+    margin-right: auto;
+}
+
+/* 空列表不再撑出 400px 白块；卡片只包住内容，不被过滤器列拉高 */
+#changelist,
+.change-list .filtered,
+.change-list .filtered .results {
+    min-height: 0;
+}
+
+#changelist .changelist-form-container {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#changelist .changelist-form-container > div {
+    background: #fff;
+    border: 1px solid #e5ece8;
+    border-radius: 12px;
+}
+
+/* 侧栏与页面同底色，各应用以卡片形式浮在上面 */
+#nav-sidebar {
+    background: transparent;
+    border-right: none;
+    padding: 0 14px 20px 0;
+}
+
+#changelist-search input[type="text"] {
+    flex: 1 1 auto;
+    max-width: 560px;
+}
+
+/* 手机端顶栏：品牌独占一行，账号操作折到第二行，避免压住工作台标题 */
+@media (max-width: 767px) {
+    body:not(.login) #header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 10px;
+        flex: 0 0 auto;
+        height: auto;
+        min-height: 0;
+        padding: 10px 14px 11px;
+    }
+
+    body:not(.login) #branding {
+        float: none;
+        width: auto;
+        max-width: 100%;
+    }
+
+    body:not(.login) #user-tools {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 2px 4px;
+        margin: 4px 0 0;
+        font-size: 12px;
+        line-height: 1.7;
+        text-align: left;
+    }
+
+    body:not(.login) #user-tools a,
+    body:not(.login) #user-tools button {
+        padding: 2px 6px;
+        font-size: 12px;
+    }
+
+    body:not(.login) #user-tools strong {
+        font-size: 12px;
+    }
+}
+
+/* 建议列表：提交时间改为短格式后，列宽随之收窄 */
+body.app-governance.model-suggestion.change-list #result_list .column-submitted_at {
+    width: 152px;
+}
+
+#result_list .field-submitted_at {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: #4d5b55;
+}
+
+/* ===== 后台列表搜索栏：窄屏输入框被压成竖线的修复 ===== */
+/* 选择器抬到三个 id，特异性压过后置加载的 responsive.css 窄屏规则 */
+#toolbar #changelist-search > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+#toolbar #changelist-search label {
+    flex: 0 0 auto;
+}
+
+#toolbar #changelist-search input#searchbar,
+#toolbar #changelist-search input[type="text"] {
+    flex: 1 1 0%;
+    min-width: 0;
+    width: 100%;
+    max-width: 560px;
+}
+
+#toolbar #changelist-search input[type="submit"] {
+    flex: 0 0 auto;
+}

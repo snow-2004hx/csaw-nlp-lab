@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}乡愁 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}武隆籍在外学子的实名联谊交流平台：生活、学业、实习工作、互助生活、心情树洞、召集活动。{% endblock %}
+{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{% url 'gallery:index' %}{% endblock %}
+
+{% block content %}
+<section class="xc-hero">
+    <img src="{% static 'images/xiangchou-hero.jpg' %}?v=20261207i" alt="武隆山区晨雾">
+    <div class="xc-hero-inner">
+        <p class="xc-eyebrow">乡愁 · 影像与故事</p>
+        <h1 class="xc-title">乡愁<em>・</em>我们的故事</h1>
+        <p class="xc-sub">山那边是求学的路，山这边是等我们回家的灯。把武隆的风、人与事留下来，留给正在远行的你。</p>
+        <span class="xc-line"></span>
+    </div>
+</section>
+
+{# 实名学子交流墙（原万能墙，并入乡愁板块） #}
+<section class="wall-section" id="wall">
+    <div class="wall-hero wall-hero--feed">
+        <div class="wall-hero-text">
+            <h2 class="wall-title">学子交流墙</h2>
+            <p class="wall-sub">武隆在外学子实名交流：生活、学业、实习工作、互助生活、心情树洞、召集活动。</p>
+        </div>
+        {% if authed %}
+        <a class="btn btn-light" href="{% url 'gallery:wall_new' %}">发墙帖</a>
+        {% else %}
+        <a class="btn btn-outline" href="{% url 'member:verify' %}">实名认证后发帖</a>
+        {% endif %}
+    </div>
+
+    <div class="xc-filter xc-filter--feed">
+        <div class="xc-filter-inner">
+            <div class="xc-tabs">
+                {% for t in wall_tabs %}
+                <a class="xc-tab{% if t.key == current_section %} is-active{% endif %}"
+                   href="{% url 'gallery:index' %}?sec={{ t.key }}{% if current_sort == 'hot' %}&amp;sort=hot{% endif %}#wall">{{ t.label }}（{{ t.count }}）</a>
+                {% endfor %}
+            </div>
+            <div class="wall-sort">
+                <a href="?sec={{ current_section }}&amp;sort=latest#wall" class="{% if current_sort == 'latest' %}is-active{% endif %}">最新</a>
+                <a href="?sec={{ current_section }}&amp;sort=hot#wall" class="{% if current_sort == 'hot' %}is-active{% endif %}">最热</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="xc-body xc-body--feed">
+        {% if wall_total %}
+        <div class="wall-grid wall-grid--feed">
+            {% for p in wall_page_obj %}
+            <a class="wall-card" href="{{ p.get_absolute_url }}">
+                {% if p.cover_image %}
+                <div class="wall-cover">
+                    <img src="{{ p.cover_image.url }}" alt="{{ p.display_title }}" loading="lazy" decoding="async" onerror="this.classList.add('img-broken'); this.onerror=null;">
+                </div>
+                {% elif p.is_video %}
+                <div class="wall-cover">
+                    <div class="xc-cover-ph" aria-hidden="true"><span class="xc-play">▶</span></div>
+                </div>
+                {% else %}
+                <div class="wall-cover wall-cover--plain">
+                    <div class="xc-cover-ph xc-cover-ph--text" aria-hidden="true"><span class="xc-ph-text">文</span></div>
+                </div>
+                {% endif %}
+                <div class="wall-card-body">
+                    <div class="wall-card-tags">
+                        <span class="xc-cat">{{ p.section_label }}</span>
+                        {% if p.is_featured %}<span class="wall-badge-featured">精华</span>{% endif %}
+                        {% if p.is_pinned %}<span class="wall-badge-pinned">置顶</span>{% endif %}
+                    </div>
+                    <h3 class="wall-card-title">{{ p.display_title }}</h3>
+                    {% if p.body %}
+                    <p class="wall-card-desc" data-full="{{ p.body|escapejs }}">{{ p.body|truncatechars:90 }}</p>
+                    {% if p.body|length > 90 %}<button type="button" class="wall-desc-toggle">展开全文</button>{% endif %}
+                    {% endif %}
+                    <div class="wall-card-author">
+                        <span class="wall-author-name">{{ p.member_no }}</span>
+                        <span class="wall-author-verify" title="已实名认证">认证</span>
+                        {% if p.major_grade_display %}<span class="wall-author-meta">{{ p.major_grade_display }}</span>{% endif %}
+                    </div>
+                    <div class="wall-card-meta">
+                        <span class="wall-card-date">{{ p.created_at|date:"Y.m.d" }}</span>
+                        <span class="wall-card-stats">👁 {{ p.view_count }} · 👍 {{ p.ann_likes }} · 💬 {{ p.ann_comments }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if wall_page_obj.paginator.num_pages > 1 %}
+        <div class="pager">
+            {% if wall_page_obj.has_previous %}
+            <a class="pager-link" href="?wpage={{ wall_page_obj.previous_page_number }}&amp;sec={{ current_section }}&amp;sort={{ current_sort }}#wall">上一页</a>
+            {% endif %}
+            <span class="pager-info">{{ wall_page_obj.number }} / {{ wall_page_obj.paginator.num_pages }}</span>
+            {% if wall_page_obj.has_next %}
+            <a class="pager-link" href="?wpage={{ wall_page_obj.next_page_number }}&amp;sec={{ current_section }}&amp;sort={{ current_sort }}#wall">下一页</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-box">
+            <p>这个分区还没有墙帖</p>
+            <p class="empty-hint">认证通过后，欢迎发出第一条内容</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/wall-card.js' %}?v=20261212b"></script>
+{% endblock %}

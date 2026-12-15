@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}墙友实名认证 · 武隆大学生联谊会服务平台{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="points-page">
+    <div class="member-switch">
+        <a href="{% url 'member:register' %}">信息登记</a>
+        <a href="{% url 'member:points' %}">积分查询</a>
+        <a href="{% url 'member:claims' %}">积分申报</a>
+        <a href="{% url 'governance:index' %}">共治建议</a>
+        <a class="is-active" href="{% url 'member:verify' %}">墙友认证</a>
+    </div>
+
+    {% if done %}
+    <div class="claim-success" role="status">
+        <span class="claim-success-icon">✓</span>
+        <div class="claim-success-body">
+            <p class="claim-success-title">认证材料已提交</p>
+            <p class="claim-success-desc">学信网截图已收到，请等待后台审核；审核通过后即可在交流墙发帖、留言。</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if verification %}
+    <div class="points-card">
+        <h2 class="points-card-title">我的认证状态</h2>
+        <div class="verify-status verify-status--{{ verification.status }}">
+            <span class="suggest-status suggest-status--{% if verification.status == 'approved' %}done{% elif verification.status == 'rejected' %}reject{% else %}wait{% endif %}">{{ verification.get_status_display }}</span>
+            <p class="verify-status-meta">提交时间：{{ verification.created_at|date:"Y-m-d H:i" }}{% if verification.reviewed_at %} ｜ 审核时间：{{ verification.reviewed_at|date:"Y-m-d H:i" }}{% endif %}</p>
+            {% if verification.review_note %}
+            <p class="claim-review-note">审核意见：{{ verification.review_note }}</p>
+            {% endif %}
+            {% if verification.status == 'approved' %}
+            <p class="verify-status-desc">已通过认证，可前往交流墙参与交流。</p>
+            <a class="btn btn-submit" href="{% url 'gallery:index' %}#wall">进入交流墙</a>
+            {% elif verification.status == 'rejected' %}
+            <p class="verify-status-desc">认证未通过，请核对姓名与会员编号后，重新上传清晰的学信网截图提交。</p>
+            {% else %}
+            <p class="verify-status-desc">材料审核中，请耐心等待；通过后会在本页显示结果。</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not verification or verification.status != 'approved' %}
+    <div class="form-card">
+        <div class="privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <span>信息保密提示：姓名、会员编号与学信网截图仅用于墙内身份核验与内部归档，不对外公开。带 <span class="req">*</span> 为必填项</span>
+        </div>
+
+        <h1 class="form-title">墙友实名认证</h1>
+        <p class="points-sub">凭已登记的真实姓名与会员编号核对在籍台账，并上传学信网截图；审核通过后即可在交流墙发帖、留言、点赞。</p>
+
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <form method="post" novalidate enctype="multipart/form-data" id="verify-form">
+            {% csrf_token %}
+            {{ form.website }}{{ form.ts }}
+
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="{{ form.name.id_for_label }}">真实姓名 <span class="req">*</span></label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<p class="field-error">{{ form.name.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.member_no.id_for_label }}">会员编号 <span class="req">*</span></label>
+                    {{ form.member_no }}
+                    {% if form.member_no.errors %}<p class="field-error">{{ form.member_no.errors|striptags }}</p>{% endif %}
+                </div>
+                <div class="form-field form-field-full">
+                    <label for="{{ form.screenshot.id_for_label }}">学信网截图 <span class="req">*</span></label>
+                    {{ form.screenshot }}
+                    <p class="field-hint">需能看清姓名、学校、专业与在读状态；jpg/png，不超过 2MB</p>
+                    {% if form.screenshot.errors %}<p class="field-error">{{ form.screenshot.errors|striptags }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit" id="verify-submit-btn">提交认证</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var form = document.getElementById('verify-form');
+    var btn = document.getElementById('verify-submit-btn');
+    if (form) {
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+        });
+    }
+})();
+</script>
+{% endblock %}

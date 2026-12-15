@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}没有访问权限 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}当前账号没有访问该页面的权限。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="error-code">403</div>
+    <h1>这个页面需要更高权限</h1>
+    <p>当前账号可以访问的板块有限。可返回首页继续浏览，或联系超级管理员调整权限</p>
+    <div class="error-actions">
+        <a class="btn" href="{% url 'home' %}">返回首页</a>
+        <a class="btn btn-outline" href="{% url 'gallery:index' %}">乡愁</a>
+        <a class="btn btn-outline" href="{% url 'news:list' %}">资讯要闻</a>
+        <a class="btn btn-outline" href="{% url 'member:register' %}">会员登记</a>
+    </div>
+</section>
+{% endblock %}

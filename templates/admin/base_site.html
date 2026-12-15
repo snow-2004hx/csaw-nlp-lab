@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:'武大联服务平台管理端' }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261212e">
+{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<script>
+/* 补齐 Django 6 未汉化的两处文案：批量操作占位项、日期层级标题 */
+document.addEventListener('DOMContentLoaded', function () {
+    var actionSelect = document.querySelector('select[name="action"]');
+    if (actionSelect && actionSelect.options.length) {
+        var first = actionSelect.options[0];
+        if (/Select an option/i.test(first.text)) {
+            first.text = '— 请选择批量操作 —';
+        }
+    }
+    document.querySelectorAll('select').forEach(function (sel) {
+        if (sel.options.length && /Select an option/i.test(sel.options[0].text)) {
+            sel.options[0].text = '— 请选择 —';
+        }
+    });
+    document.querySelectorAll('.toplinks, .date-hierarchy, #changelist-filter').forEach(function (box) {
+        var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+        var node = walker.nextNode();
+        while (node) {
+            if (/Filter by/i.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(/Filter by\s*/, '按');
+            }
+            node = walker.nextNode();
+        }
+    });
+});
+</script>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <img class="csaw-badge" src="{% static 'images/emblem.png' %}?v=20261207v" alt="武隆大学生联谊会会徽" width="36" height="36">
+        <span class="csaw-brand">武隆大学生联谊会<em>服务平台 · 管理端</em></span>
+        {% if not user.is_superuser %}
+        <span class="csaw-role">{{ user.groups.first.name|default:"二级管理员" }}</span>
+        {% endif %}
+    </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}共治建议 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}为武隆大学生联谊会的活动、组织运行、资源对接提建议，组织部 3 个工作日内回应；凭建议编号可查询办理进度。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="suggest-page">
+    <div class="member-switch">
+        <a href="{% url 'member:register' %}">信息登记</a>
+        <a href="{% url 'member:points' %}">积分查询</a>
+        <a href="{% url 'member:claims' %}">积分申报</a>
+        <a class="is-active" href="{% url 'governance:index' %}">共治建议</a>
+    </div>
+
+    <div class="suggest-head">
+        <h1 class="suggest-head-title">共治建议</h1>
+        <p class="suggest-head-sub">欢迎建言联谊会发展与活动策划，组织部归口办理，<strong>{{ reply_workdays }} 个工作日内</strong>反馈</p>
+        <ul class="suggest-flow">
+            <li><b>1</b><span>选好建议方向，写清具体情况</span></li>
+            <li><b>2</b><span>提交后领取受理编号，自行保存好</span></li>
+            <li><b>3</b><span>{{ reply_workdays }} 个工作日后凭编号查看反馈</span></li>
+        </ul>
+    </div>
+
+    <div class="suggest-grid" id="suggest-cats">
+        {% for c in categories %}
+        <a class="suggest-card" href="{% url 'governance:create' %}?c={{ c.key }}">
+            <span class="suggest-card-icon" aria-hidden="true">{{ c.icon }}</span>
+            <span class="suggest-card-title">{{ c.label }}</span>
+            <span class="suggest-card-desc">{{ c.desc }}</span>
+            <span class="suggest-card-example"><em>示例</em>{{ c.examples.0 }}</span>
+            <span class="suggest-card-go">去提意见<span aria-hidden="true">→</span></span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="suggest-track" id="track">
+        <div class="suggest-track-head">
+            <h2>查询建议进度</h2>
+            <p>输入提交后拿到的建议编号，查看办理状态与组织部的反馈。编号只在提交成功时显示一次，建议截图或记在备忘录里</p>
+        </div>
+        <form class="suggest-track-form" method="get" action="{% url 'governance:index' %}#track" role="search">
+            <label class="sr-only" for="no">建议编号</label>
+            <input type="text" id="no" name="no" value="{{ no }}" placeholder="如 WDL20261206-4821"
+                   autocomplete="off" maxlength="24" spellcheck="false">
+            <button type="submit">查询进度</button>
+        </form>
+
+        {% if not_found %}
+        <div class="suggest-track-empty">
+            没有查到编号「{{ no }}」的建议。请核对编号是否输全（短横可以不写）；编号是提交成功时生成的，格式如 WDL20261206-4821
+        </div>
+        {% endif %}
+
+        {% if suggestion %}
+        <div class="suggest-ticket">
+            <div class="suggest-ticket-top">
+                <div>
+                    <span class="suggest-ticket-label">建议编号</span>
+                    <strong class="suggest-ticket-no">{{ suggestion.number }}</strong>
+                </div>
+                <span class="suggest-status suggest-status--{{ suggestion.status_tone }}">{{ suggestion.get_status_display }}</span>
+            </div>
+
+            <dl class="suggest-ticket-meta">
+                <div><dt>建议方向</dt><dd>{{ suggestion.get_category_display }}</dd></div>
+                <div><dt>提交时间</dt><dd>{{ suggestion.created_at|date:"Y年n月j日 H:i" }}</dd></div>
+                <div><dt>承诺反馈</dt><dd>{{ suggestion.due_on|date:"Y年n月j日" }}前</dd></div>
+            </dl>
+
+            <div class="suggest-ticket-body">
+                <span class="suggest-ticket-label">提交内容</span>
+                <p>{{ suggestion.content|linebreaksbr }}</p>
+            </div>
+
+            {% if suggestion.is_replied %}
+            <div class="suggest-reply">
+                <span class="suggest-reply-label">组织部反馈{% if suggestion.replied_at %} · {{ suggestion.replied_at|date:"Y年n月j日" }}{% endif %}</span>
+                <p>{{ suggestion.reply|linebreaksbr }}</p>
+            </div>
+            {% elif suggestion.is_overdue %}
+            <div class="suggest-wait suggest-wait--late">
+                已超过承诺的反馈日期，组织部正在加急办理。如需催办，可联系组织部分管负责人并报上编号
+            </div>
+            {% else %}
+            <div class="suggest-wait">
+                已收到，正在按提交顺序办理，预计 {{ suggestion.due_on|date:"n月j日" }}前给出反馈
+                {% if suggestion.days_left is not None %}（还剩 {{ suggestion.days_left }} 天）{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <p class="suggest-note">建议内容仅组织部与主席团可见，不会公开发布；涉及具体同学可只写情况、不写姓名。紧急或涉及安全的事项，请直接联系组织部分管负责人</p>
+</section>
+{% endblock %}

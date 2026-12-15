@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}积分申报 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}需人工核验的加分项申报：上传证书、聘书、实践证明等材料，经管理员审核通过后计入个人积分。{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,follow">{% endblock %}
+
+{% block content %}
+<section class="points-page">
+    <div class="member-switch">
+        <a href="{% url 'member:register' %}">信息登记</a>
+        <a href="{% url 'member:points' %}">积分查询</a>
+        <a class="is-active" href="{% url 'member:claims' %}">积分申报</a>
+        <a href="{% url 'governance:index' %}">共治建议</a>
+    </div>
+
+    {% if done %}
+    <div class="claim-success" id="claim-success" role="status">
+        <span class="claim-success-icon">✓</span>
+        <div class="claim-success-body">
+            <p class="claim-success-title">申报提交成功</p>
+            <p class="claim-success-desc">材料已收到，请等待管理员审核；申报编号：<strong>{{ done }}</strong></p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-card">
+        <div class="privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <span>信息保密提示：所填信息与证明材料仅用于联谊会积分核验与内部归档，不对外公开。带 <span class="req">*</span> 为必填项</span>
+        </div>
+
+        <h1 class="form-title">积分申报</h1>
+        <p class="points-sub">获评优秀、赛事奖项、任职经历等加分项，请在此提交证明材料；审核通过后由组织部计入积分</p>
+
+        {% if form.non_field_errors %}
+        <div class="form-alert">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <form method="post" novalidate id="claim-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.website }}{{ form.ts }}
+
+            <div class="form-group">
+                <h2 class="group-title">基本信息</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="{{ form.name.id_for_label }}">真实姓名 <span class="req">*</span></label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<p class="field-error">{{ form.name.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.member_no.id_for_label }}">会员编号 <span class="req">*</span></label>
+                        {{ form.member_no }}
+                        {% if form.member_no.errors %}<p class="field-error">{{ form.member_no.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.claim_type.id_for_label }}">加分类型 <span class="req">*</span></label>
+                        {{ form.claim_type }}
+                        <p class="field-hint" id="claim-type-desc">请选择加分类型，下方将显示对应规则与参考分值</p>
+                        {% if form.claim_type.errors %}<p class="field-error">{{ form.claim_type.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.item.id_for_label }}">活动/事项名称 <span class="req">*</span></label>
+                        {{ form.item }}
+                        {% if form.item.errors %}<p class="field-error">{{ form.item.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.happened_on.id_for_label }}">发生日期 <span class="req">*</span></label>
+                        {{ form.happened_on }}
+                        {% if form.happened_on.errors %}<p class="field-error">{{ form.happened_on.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <h2 class="group-title">证明材料与说明</h2>
+                <div class="form-grid">
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.attachments.id_for_label }}">证明材料 <span class="req">*</span></label>
+                        {{ form.attachments }}
+                        <p class="field-hint">支持 jpg、png、pdf，单份不超过 2MB，最多 3 份（证书、聘书、实践证明等）</p>
+                        {% if form.attachments.errors %}<p class="field-error">{{ form.attachments.errors|striptags }}</p>{% endif %}
+                    </div>
+                    <div class="form-field form-field-full">
+                        <label for="{{ form.note.id_for_label }}">补充说明（选填）</label>
+                        {{ form.note }}
+                        {% if form.note.errors %}<p class="field-error">{{ form.note.errors|striptags }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit" id="submit-btn">提交申报</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="points-card">
+        <h2 class="points-card-title">我的申报记录</h2>
+        <form class="points-search" method="get" action="{% url 'member:claims' %}">
+            <input type="text" name="q_no" placeholder="会员编号" value="{{ request.GET.q_no }}">
+            <input type="text" name="q_name" placeholder="姓名" value="{{ request.GET.q_name }}">
+            <button type="submit" class="btn btn-outline">查询</button>
+        </form>
+
+        {% if not claims %}
+        <div class="points-empty">
+            <p>{% if not_found %}未找到匹配的申报记录，请核对姓名与会员编号{% else %}暂无申报记录{% endif %}</p>
+        </div>
+        {% else %}
+        <div class="claim-list">
+            {% for claim in claims %}
+            <div class="claim-item">
+                <div class="claim-item-head">
+                    <span class="claim-no">{{ claim.number }}</span>
+                    <span class="suggest-status suggest-status--{% if claim.status == 'approved' %}done{% elif claim.status == 'rejected' %}reject{% else %}wait{% endif %}">{{ claim.get_status_display }}</span>
+                </div>
+                <div class="claim-item-body">
+                    <p class="claim-item-title">{{ claim.type_label }} · {{ claim.item }}</p>
+                    <p class="claim-item-meta">发生日期：{{ claim.happened_on|date:"Y-m-d" }} ｜ 提交时间：{{ claim.created_at|date:"Y-m-d H:i" }}</p>
+                    {% if claim.status == 'approved' %}
+                    <p class="claim-points">确认分值：{{ claim.award_points }} 分{% if claim.linked_record %}（已计入积分明细）{% endif %}</p>
+                    {% endif %}
+                    {% if claim.review_note %}
+                    <p class="claim-review-note">审核意见：{{ claim.review_note }}</p>
+                    {% endif %}
+                    {% if claim.attachments.count %}
+                    <p class="claim-files">材料 {{ claim.attachments.count }} 份：{% for a in claim.attachments.all %}<a href="{{ a.file.url }}" target="_blank" rel="noopener">{{ a.original_name }}</a>{% if not forloop.last %}、{% endif %}{% endfor %}</p>
+                    {% endif %}
+                    {% if claim.status == 'rejected' %}
+                    <a class="btn btn-outline claim-edit-btn" href="{% url 'member:claim_edit' claim.pk %}">修改后重新提交</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{{ type_map|json_script:"claim-types-data" }}
+<script>
+(function () {
+    var form = document.getElementById('claim-form');
+    var btn = document.getElementById('submit-btn');
+    var select = document.getElementById('{{ form.claim_type.id_for_label }}');
+    var desc = document.getElementById('claim-type-desc');
+    var data = {};
+    try { data = JSON.parse(document.getElementById('claim-types-data').textContent); } catch (e) { data = {}; }
+
+    function syncDesc() {
+        var info = data[select.value];
+        if (info) {
+            desc.textContent = info.desc + "（参考 " + info.points + " 分，最终以审核确认为准）";
+        } else {
+            desc.textContent = "请选择加分类型，下方将显示对应规则与参考分值";
+        }
+    }
+    if (select) { select.addEventListener('change', syncDesc); syncDesc(); }
+
+    var success = document.getElementById('claim-success');
+    if (success) { success.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+    if (form) {
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+        });
+    }
+})();
+</script>
+{% endblock %}

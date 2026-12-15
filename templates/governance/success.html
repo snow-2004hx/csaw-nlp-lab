@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}建议已提交 · 武隆大学生联谊会服务平台{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<section class="suggest-done">
+    <div class="success-icon" aria-hidden="true">✓</div>
+    <h1>建议已提交</h1>
+    <p class="suggest-done-sub">组织部会按提交顺序办理，{{ reply_workdays }} 个工作日内给出反馈</p>
+
+    <div class="suggest-code">
+        <span class="suggest-code-label">请记下建议编号</span>
+        <strong class="suggest-code-value" id="suggestNo">{{ suggestion.number }}</strong>
+        <button type="button" class="suggest-code-copy" id="copyNo">复制编号</button>
+        <span class="suggest-code-tip" id="copyTip">编号只在本次生成，丢失后无法找回，建议截图保存</span>
+    </div>
+
+    <dl class="suggest-done-meta">
+        <div><dt>建议方向</dt><dd>{{ suggestion.get_category_display }}</dd></div>
+        <div><dt>提交时间</dt><dd>{{ suggestion.created_at|date:"Y年n月j日 H:i" }}</dd></div>
+        <div><dt>承诺反馈</dt><dd>{{ suggestion.due_on|date:"Y年n月j日" }}前</dd></div>
+    </dl>
+
+    <div class="suggest-done-actions">
+        <a class="btn" href="{{ track_url }}">查看这条建议的进度</a>
+        <a class="suggest-link" href="{% url 'governance:index' %}">再提一条 / 查询其他编号</a>
+    </div>
+
+    <p class="suggest-done-note">{{ suggestion.due_on|date:"n月j日" }}之后，在「共治建议」页输入上面的编号，即可看到办理状态和组织部的反馈。号码遗失可联系组织部，凭提交方向、时间和大致内容协助核对</p>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var btn = document.getElementById('copyNo');
+    var no = document.getElementById('suggestNo');
+    var tip = document.getElementById('copyTip');
+    if (!btn || !no) { return; }
+    btn.addEventListener('click', function () {
+        var text = no.textContent.trim();
+        var done = function () {
+            btn.textContent = '已复制';
+            if (tip) { tip.textContent = '已复制到剪贴板，可粘贴到备忘录或发给自己的微信'; }
+            setTimeout(function () { btn.textContent = '复制编号'; }, 2400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+            return;
+        }
+        fallback();
+
+        function fallback() {
+            var range = document.createRange();
+            range.selectNodeContents(no);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            try { document.execCommand('copy'); done(); } catch (e) { /* 浏览器不支持时保持选中状态 */ }
+        }
+    });
+})();
+</script>
+{% endblock %}

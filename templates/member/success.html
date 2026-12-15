@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}提交成功 · 武隆大学生联谊会服务平台{% endblock %}
+
+{% block content %}
+<section class="success-box">
+    <div class="success-icon">✓</div>
+    <h1>提交成功，可自行关闭页面</h1>
+    <p>你的登记信息已提交，工作人员将统一汇总与联络</p>
+    <a href="{% url 'home' %}" class="btn">返回首页</a>
+</section>
+{% endblock %}

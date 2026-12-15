@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} · 资讯要闻 · 武隆大学生联谊会服务平台{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block description %}{{ article.summary|default:article.content|striptags|truncatechars:120 }}{% endblock %}
+{% block og_description %}{{ article.summary|default:article.content|striptags|truncatechars:120 }}{% endblock %}
+{% block twitter_title %}{{ article.title }}{% endblock %}
+{% block og_image %}{% if article.cover %}{{ request.scheme }}://{{ request.get_host }}{{ article.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_image %}{% if article.cover %}{{ request.scheme }}://{{ request.get_host }}{{ article.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .ai-box { margin: 0 0 22px; border: 1px solid #dbe7e0; border-radius: 12px; background: #f6faf8; padding: 16px 18px; }
+  .ai-box h2 { margin: 0 0 8px; font-size: 15px; color: #1f6f54; letter-spacing: .5px; }
+  .ai-box .ai-summary { margin: 0 0 12px; font-size: 14.5px; line-height: 1.9; color: #2b3f36; }
+  .ai-box .ai-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ai-box .ai-tag { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: #e6f1eb; color: #1f6f54; }
+  .ai-box .ai-note { margin: 10px 0 0; font-size: 12px; color: #7e8f87; }
+</style>
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": "{{ article.title|escapejs }}",
+    "datePublished": "{{ article.published_at|date:'c' }}",
+    "dateModified": "{{ article.published_at|date:'c' }}",
+    "description": "{{ article.display_summary|escapejs }}"{% if article.cover %},
+    "image": ["{{ request.scheme }}://{{ request.get_host }}{{ article.cover.url }}"]{% endif %},
+    "mainEntityOfPage": "{{ request.scheme }}://{{ request.get_host }}{% url 'news:detail' article.pk %}",
+    "publisher": {
+        "@type": "Organization",
+        "name": "重庆市武隆区大学生联谊会",
+        "logo": {"@type": "ImageObject", "url": "{{ request.scheme }}://{{ request.get_host }}/static/images/emblem-512.png"}
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<nav class="crumb">
+    <a href="{% url 'home' %}">首页</a>
+    <span>/</span>
+    <a href="{% url 'news:list' %}">资讯要闻</a>
+    <span>/</span>
+    <span class="crumb-current">{{ article.title|truncatechars:20 }}</span>
+</nav>
+
+<article class="article-card">
+    <h1 class="article-title">{{ article.title }}</h1>
+    <div class="article-meta">
+        <span>{{ article.published_at|date:"Y年n月j日 H:i" }}</span>
+        {% if article.is_pinned %}<span class="tag tag-pin">置顶</span>{% endif %}
+    </div>
+    {% if article.cover %}
+    <img class="article-cover article-cover--a4" src="{{ article.cover.url }}" alt="{{ article.title }}" decoding="async" fetchpriority="high" onerror="this.classList.add('img-broken'); this.onerror=null;">
+    {% endif %}
+    {% if ai_summary %}
+    <section class="ai-box">
+        <h2>AI 摘要与关键词（TextRank / TF-IDF 自动生成）</h2>
+        <p class="ai-summary">{{ ai_summary }}</p>
+        <div class="ai-tags">
+            {% for k in ai_keywords %}<span class="ai-tag">{{ k.word }}</span>{% endfor %}
+        </div>
+        <p class="ai-note">摘要由 TextRank 从原文中抽取关键句生成，关键词按 TF-IDF 权重排序，仅作阅读辅助。</p>
+    </section>
+    {% endif %}
+    <div class="article-content">{{ article.content|linebreaks }}</div>
+</article>
+
+{% if related %}
+<section class="related-block">
+    <h2 class="block-title">相关资讯</h2>
+    <ul class="related-list">
+        {% for r in related %}
+        <li><a href="{{ r.get_absolute_url }}">{{ r.title }}</a><span>{{ r.published_at|date:"Y-m-d" }}</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% include 'includes/post_nav.html' with prev=prev_article next=next_article %}
+
+<div class="back-row">
+    <a class="btn btn-outline" href="{% url 'news:list' %}">返回资讯列表</a>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% comment %}
+详情页「上一篇 / 下一篇」导航，资讯与活动共用。
+调用：{% include 'includes/post_nav.html' with prev=prev_article next=next_article %}
+{% endcomment %}
+{% if prev or next %}
+<nav class="post-nav" aria-label="上一篇与下一篇">
+    {% if prev %}
+    <a class="post-nav-item prev" href="{{ prev.get_absolute_url }}">
+        <span class="post-nav-label">上一篇</span>
+        <span class="post-nav-title">{{ prev.title|truncatechars:28 }}</span>
+    </a>
+    {% else %}
+    <span class="post-nav-gap" aria-hidden="true"></span>
+    {% endif %}
+    {% if next %}
+    <a class="post-nav-item next" href="{{ next.get_absolute_url }}">
+        <span class="post-nav-label">下一篇</span>
+        <span class="post-nav-title">{{ next.title|truncatechars:28 }}</span>
+    </a>
+    {% else %}
+    <span class="post-nav-gap" aria-hidden="true"></span>
+    {% endif %}
+</nav>
+{% endif %}

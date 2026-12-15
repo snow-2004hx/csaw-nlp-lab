@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}组织架构 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}2026-2027 学年重庆市武隆区大学生联谊会干部架构：主席团与实践活动中心、综合职能中心、公共关系中心三大中心及六个职能部门负责人。{% endblock %}
+
+{% block content %}
+<section class="org-hero">
+    <div class="org-hero-main">
+        <h1>组织架构</h1>
+        <p>2026-2027 学年 · 重庆市武隆区大学生联谊会干部架构</p>
+    </div>
+    <div class="org-hero-stats">
+        <div><strong>3</strong><span>个中心</span></div>
+        <div><strong>{{ dept_total }}</strong><span>个部门</span></div>
+        <div><strong>{{ staff_total }}</strong><span>名干部</span></div>
+    </div>
+</section>
+
+<!-- 主席团 -->
+<section class="org-section">
+    <h2 class="org-title">主席团</h2>
+    <div class="presidium-grid">
+        {% for o in presidium %}
+        <div class="person-card presidium-card">
+            {% if o.photo %}
+            <img class="person-photo" src="{{ o.photo.url }}" alt="{{ o.name }} 一寸照" loading="lazy" decoding="async">
+            {% else %}
+            <div class="person-avatar">{{ o.name|first }}</div>
+            {% endif %}
+            <div class="person-info">
+                <div class="person-name">{{ o.name }}{% if o.political %}<span class="person-political">{{ o.political }}</span>{% endif %}</div>
+                <div class="person-post">{{ o.post }}</div>
+                <div class="person-meta">{{ o.school }} · {{ o.major }} · {{ o.grade }}</div>
+                {% if o.honor_list %}
+                <ul class="person-honors">
+                    {% for honor in o.honor_list %}<li>{{ honor }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="org-empty">主席团信息待公布</p>
+        {% endfor %}
+
+        {% for h in presidium_heads %}
+        <div class="person-card presidium-card presidium-card--center">
+            {% if h.o.photo %}
+            <img class="person-photo" src="{{ h.o.photo.url }}" alt="{{ h.o.name }} 一寸照" loading="lazy" decoding="async">
+            {% else %}
+            <div class="person-avatar">{{ h.o.name|first }}</div>
+            {% endif %}
+            <div class="person-info">
+                <div class="person-name">{{ h.o.name }}{% if h.o.political %}<span class="person-political">{{ h.o.political }}</span>{% endif %}</div>
+                <div class="person-post">{{ h.label }}</div>
+                <div class="person-meta">{{ h.o.school }} · {{ h.o.major }} · {{ h.o.grade }}</div>
+                {% if h.o.honor_list %}
+                <ul class="person-honors">
+                    {% for honor in h.o.honor_list %}<li>{{ honor }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if dept_nav %}
+<!-- 部门专栏入口 -->
+<section class="org-section">
+    <h2 class="org-title">部门专栏<span class="org-title-hint">点击卡片查看部门简介</span></h2>
+    <div class="dept-entry-grid">
+        {% for group in dept_nav %}
+        {% for item in group.departments %}
+        <a class="dept-entry" href="{% url 'organization:dept' item.slug %}">
+            <span class="dept-entry-head"><span class="dept-entry-name">{{ item.name }}</span></span>
+            <span class="dept-entry-brief">{{ item.brief|default:"部门职能与成员" }}</span>
+            {% if item.head %}<span class="dept-entry-meta">部长 {{ item.head }}{% if item.count %} · 干部 {{ item.count }} 人{% endif %}{% if item.staff_count %} · 干事 {{ item.staff_count }} 人{% endif %}</span>{% endif %}
+            <span class="dept-entry-foot">
+                <em>{{ group.name }}</em>
+                <i>进入专栏 ›</i>
+            </span>
+        </a>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- 部门隶属 -->
+<section class="org-section">
+    <h2 class="org-title">部门隶属<span class="org-title-hint">按中心分组 · 点击部门名进入专栏</span></h2>
+    <div class="centers-grid">
+        {% for c in centers %}
+        <div class="center-card">
+            <div class="center-head">
+                <div class="center-name">{{ c.name }}</div>
+                {% if c.head %}
+                <div class="head-person">
+                    <span class="head-name">{{ c.head.name }}{% if c.head.political %}<span class="person-political person-political--on-dark">{{ c.head.political }}</span>{% endif %}</span>
+                    <span class="head-post">{{ c.head.post }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if c.departments %}
+            {% for d in c.departments %}
+            <div class="dept">
+                {% if d.slug %}
+                <a class="dept-name dept-name--link" href="{% url 'organization:dept' d.slug %}">
+                    <span>{{ d.name }}</span>
+                </a>
+                {% else %}
+                <div class="dept-name">{{ d.name }}</div>
+                {% endif %}
+                <div class="dept-members">
+                    {% for m in d.members %}
+                    <a class="person-card dept-card {% if m.role == 'dept_head' %}leader{% endif %}"
+                       {% if d.slug %}href="{% url 'organization:dept' d.slug %}"{% endif %}>
+                        <div class="dept-card-top">
+                            <span class="person-name">{{ m.name }}{% if m.political %}<span class="person-political">{{ m.political }}</span>{% endif %}</span>
+                            <span class="person-post">{{ m.post }}</span>
+                        </div>
+                        <div class="person-meta">{{ m.school }} · {{ m.major }} · {{ m.grade }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="org-empty">成员信息待公布</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

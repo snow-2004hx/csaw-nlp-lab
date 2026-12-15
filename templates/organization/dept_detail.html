@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ department.name }} · 组织架构 · 武隆大学生联谊会服务平台{% endblock %}
+
+{% block content %}
+<nav class="dept-crumb" aria-label="当前位置">
+    <a href="{% url 'home' %}">首页</a>
+    <span>›</span>
+    <a href="{% url 'organization:index' %}">组织架构</a>
+    <span>›</span>
+    <span>部门设置</span>
+    <span>›</span>
+    <em>{{ department.name }}</em>
+</nav>
+
+<div class="dept-layout">
+    <aside class="dept-nav">
+        {% for group in dept_nav %}
+        <div class="dept-nav-group">
+            <div class="dept-nav-title">{{ group.name }}</div>
+            <ul>
+                {% for item in group.departments %}
+                <li>
+                    <a href="{% url 'organization:dept' item.slug %}"{% if item.active %} class="is-active"{% endif %}>{{ item.name }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </aside>
+
+    <article class="dept-main">
+        <header class="dept-main-head">
+            <div>
+                <h2>{{ department.name }}</h2>
+                <p class="dept-main-brief">{{ department.center_label }}{% if department.brief %} · {{ department.brief }}{% endif %}</p>
+            </div>
+            {% if center_head %}
+            <div class="dept-main-head-person">
+                <span>分管中心主任</span>
+                <strong>{{ center_head.name }}{% if center_head.political %}<span class="person-political">{{ center_head.political }}</span>{% endif %}</strong>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if department.intro %}
+        <section class="dept-block dept-block--intro">
+            <h3>部门简介</h3>
+            <p>{{ department.intro }}</p>
+        </section>
+        {% endif %}
+
+        {% if duties %}
+        <section class="dept-block">
+            <h3>主要职责</h3>
+            <ul class="dept-duty">
+                {% for duty in duties %}
+                <li>{{ duty }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        <section class="dept-block">
+            <h3>部门负责人</h3>
+            {% if members %}
+            <div class="dept-member-grid">
+                {% for m in members %}
+                <div class="dept-member{% if m.role == 'dept_head' %} is-head{% endif %}{% if m.photo %} has-photo{% endif %}">
+                    {% if m.photo %}
+                    <img class="dept-member-photo" src="{{ m.photo.url }}" alt="{{ m.name }} 一寸照" loading="lazy" decoding="async">
+                    {% else %}
+                    <div class="dept-member-avatar">{{ m.name|first }}</div>
+                    {% endif %}
+                    <div class="dept-member-body">
+                        <div class="dept-member-name">
+                            {{ m.name }}{% if m.political %}<span class="person-political">{{ m.political }}</span>{% endif %}<span class="dept-member-tag">{{ m.short_post }}</span>
+                        </div>
+                        <div class="dept-member-meta">{{ m.school }}{% if m.major %} · {{ m.major }}{% endif %}{% if m.grade %} · {{ m.grade }}{% endif %}</div>
+                        {% if m.honor_list %}
+                        <ul class="dept-member-honors">
+                            {% for honor in m.honor_list %}<li>{{ honor }}</li>{% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="org-empty">本部门负责人信息待公布</p>
+            {% endif %}
+        </section>
+
+        <section class="dept-block dept-block--staff">
+            <div class="dept-block-head">
+                <h3>部门干事</h3>
+                <span class="dept-block-note">{% if staff %}共 {{ staff|length }} 人{% else %}名单待补充{% endif %}</span>
+            </div>
+            {% if staff %}
+            <div class="dept-staff-grid">
+                {% for s in staff %}
+                <div class="dept-staff{% if s.photo %} has-photo{% endif %}">
+                    {% if s.photo %}
+                    <img class="dept-staff-photo" src="{{ s.photo.url }}" alt="{{ s.name }} 一寸照" loading="lazy" decoding="async">
+                    {% else %}
+                    <div class="dept-staff-avatar">{{ s.name|first }}</div>
+                    {% endif %}
+                    <div class="dept-staff-body">
+                        <div class="dept-staff-name">
+                            {{ s.name }}{% if s.political %}<span class="person-political">{{ s.political }}</span>{% endif %}<span class="dept-staff-tag">{{ s.display_post }}</span>
+                        </div>
+                        {% if s.meta_text %}
+                        <div class="dept-staff-meta">{{ s.meta_text }}</div>
+                        {% endif %}
+                        {% if s.duty %}
+                        <div class="dept-staff-duty">值班 · {{ s.duty }}</div>
+                        {% endif %}
+                        {% if s.honor_list %}
+                        <ul class="dept-member-honors">
+                            {% for honor in s.honor_list %}<li>{{ honor }}</li>{% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if duty_rows %}
+            <div class="dept-roster">
+                <div class="dept-roster-head">值班安排</div>
+                <ul class="dept-roster-list">
+                    {% for s in duty_rows %}
+                    <li>
+                        <span class="dept-roster-time">{{ s.duty }}</span>
+                        <span class="dept-roster-name">{{ s.name }}<em>{{ s.display_post }}</em></span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="dept-staff-empty">
+                <p>本部门干事名单待补充</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <a class="dept-back" href="{% url 'organization:index' %}">← 返回组织架构</a>
+    </article>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}页面未找到 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}请求的页面不存在，可返回首页继续浏览学联资讯与活动。{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="error-code">404</div>
+    <h1>这个页面走丢了</h1>
+    <p>地址可能已变更或输入有误。可以回到首页，或从下面的入口继续浏览</p>
+    <div class="error-actions">
+        <a class="btn" href="{% url 'home' %}">返回首页</a>
+        <a class="btn btn-outline" href="{% url 'news:list' %}">资讯要闻</a>
+        <a class="btn btn-outline" href="{% url 'activity:list' %}">活动掠影</a>
+        <a class="btn btn-outline" href="{% url 'member:register' %}">会员登记</a>
+    </div>
+</section>
+{% endblock %}

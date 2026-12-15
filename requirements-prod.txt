@@ -1,0 +1,5 @@
+# Linux 生产服务器运行时依赖（任何引擎都需要）；本地 Windows 开发不要安装本文件。
+# 安装： pip install -r requirements.txt -r requirements-prod.txt
+#
+# gunicorn：WSGI 进程服务器（systemd 服务 csaw 调用 .venv/bin/gunicorn）。
+gunicorn==27.0.1

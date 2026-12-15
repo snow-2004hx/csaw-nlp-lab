@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}青年活动 · 武隆大学生联谊会服务平台{% endblock %}
+{% block description %}联谊会活动统一发布报名，涵盖志愿公益、思想素养、文艺素养、身心健康、情系家乡五大板块，凭真实姓名、会员编号与手机号参与。{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <h1>青年活动</h1>
+    <p>联谊会活动统一发布报名，凭真实姓名与会员编号、手机号参与</p>
+</section>
+
+<nav class="event-filter" aria-label="活动分类筛选">
+    <a class="event-chip{% if not active_cat %} is-active{% endif %}" href="{% url 'events:list' %}">全部</a>
+    {% for key, label in categories %}
+    <a class="event-chip{% if active_cat == key %} is-active{% endif %}" href="{% url 'events:list' %}?cat={{ key }}">{{ label }}</a>
+    {% endfor %}
+</nav>
+
+<div class="event-list">
+    {% for ev in page_obj %}
+    <a class="event-item" href="{{ ev.get_absolute_url }}">
+        <div class="event-thumb">
+            {% if ev.cover %}
+            <img src="{{ ev.cover.url }}" alt="{{ ev.title }}" loading="lazy" decoding="async" onerror="this.classList.add('img-broken'); this.onerror=null;">
+            {% else %}
+            <span class="thumb-fallback">活动</span>
+            {% endif %}
+        </div>
+        <div class="event-body">
+            <div class="event-meta">
+                <span class="tag">{{ ev.category_label }}</span>
+                <span class="event-status event-status--{{ ev.status }}">{{ ev.status_label }}</span>
+            </div>
+            <h2 class="event-title">{{ ev.title }}</h2>
+            <p class="event-org">主办：{{ ev.department }}</p>
+            <p class="event-time">🕒 {{ ev.start_at|date:"Y-m-d H:i" }}{% if ev.end_at %} – {{ ev.end_at|date:"H:i" }}{% endif %}</p>
+            <p class="event-location">📍 {{ ev.location|default:"地点待定" }}</p>
+            <div class="event-foot">
+                <span class="event-points">积分 {{ ev.points }}</span>
+                {% if ev.quota is None %}
+                <span class="event-quota">名额不限 · 已报 {{ ev.enrolled_count }}</span>
+                {% else %}
+                <span class="event-quota">名额 {{ ev.quota }} · 已报 {{ ev.enrolled_count }}</span>
+                {% endif %}
+                {% if ev.can_signup %}
+                <span class="btn btn-light event-cta">立即报名</span>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-box">
+        <p>暂无相关活动</p>
+        <p class="empty-hint">活动由志愿服务部统一发布，敬请关注后续通知</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pager">
+    {% if page_obj.has_previous %}
+    <a class="pager-link" href="?page={{ page_obj.previous_page_number }}{% if active_cat %}&amp;cat={{ active_cat }}{% endif %}">上一页</a>
+    {% endif %}
+    <span class="pager-info">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="pager-link" href="?page={{ page_obj.next_page_number }}{% if active_cat %}&amp;cat={{ active_cat }}{% endif %}">下一页</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
